@@ -6,7 +6,14 @@ name: Pruebas
 on:
   push:
     branches: [main, master]
+    # La landing tiene su propio flujo (web.yml).
+    paths-ignore:
+      - "web/**"
+      - ".github/workflows/web.yml"
   pull_request:
+    paths-ignore:
+      - "web/**"
+      - ".github/workflows/web.yml"
   workflow_dispatch:
 
 permissions:

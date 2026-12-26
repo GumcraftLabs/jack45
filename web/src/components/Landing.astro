@@ -1,0 +1,139 @@
+---
+import '@fontsource/arimo/latin-400.css';
+import '@fontsource/arimo/latin-600.css';
+import '@fontsource/besley/latin-500.css';
+import '../styles/global.css';
+import disco from '../assets/disco-cartucho.svg?raw';
+import { copy, links, type Lang } from '../i18n/copy';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const asset = (path: string) => `${base}${path}`;
+const canonical = Astro.site ? new URL(lang === 'es' ? base : `${base}en/`, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <meta name="theme-color" content="#F4F8F6" />
+    <link rel="icon" type="image/svg+xml" href={asset('icono-app.svg')} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="alternate" hreflang="es" href={asset('')} />
+    <link rel="alternate" hreflang="en" href={asset('en/')} />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">{lang === 'es' ? 'Ir al contenido' : 'Skip to content'}</a>
+
+    <header class="top wrap">
+      <a href={lang === 'es' ? asset('') : asset('en/')} class="brand" aria-label="Jack45">
+        <img src={asset('logo-noche.svg')} alt="Jack45" width="132" height="40" />
+      </a>
+      <nav aria-label={lang === 'es' ? 'Principal' : 'Main'}>
+        <a href="#funciones">{t.nav.features}</a>
+        <a href="#cifras">{t.nav.numbers}</a>
+        <a href="#empezar">{t.nav.start}</a>
+        <a href={links.repo}>{t.nav.code}</a>
+        <a href={asset(t.other.href)} hreflang={lang === 'es' ? 'en' : 'es'} class="lang">{t.other.label}</a>
+      </nav>
+    </header>
+
+    <main id="contenido">
+      <section class="hero wrap">
+        <h1>{t.hero.title}</h1>
+        <p class="lead">{t.hero.lead}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={links.windows}>{t.hero.windows}</a>
+          <a class="btn btn-secondary" href={links.linux}>{t.hero.linux}</a>
+        </div>
+        <p class="meta">
+          {t.hero.meta} <a href={links.sums}>{t.hero.sums}</a>
+        </p>
+        <p class="disclaimer">{t.hero.disclaimer}</p>
+      </section>
+
+      <section id="funciones" class="wrap block">
+        <h2>{t.features.title}</h2>
+        <ul class="grid">
+          {t.features.items.map(([title, body]) => (
+            <li class="card">
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="cifras" class="dark">
+        <div class="disco" aria-hidden="true" set:html={disco} />
+        <div class="wrap block">
+          <h2>{t.numbers.title}</h2>
+          <p class="lead">{t.numbers.lead}</p>
+          <dl class="numbers">
+            {t.numbers.items.map(([value, label]) => (
+              <div>
+                <dt>{value}</dt>
+                <dd>{label}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="note">
+            {t.numbers.note} <a href={t.footer.perfHref}>{t.numbers.more}</a>
+          </p>
+        </div>
+      </section>
+
+      <section id="empezar" class="wrap block">
+        <h2>{t.start.title}</h2>
+        <p class="lead">{t.start.lead}</p>
+        <ol class="steps">
+          {t.start.steps.map((step) => <li>{step}</li>)}
+        </ol>
+        <p class="meta">
+          <a href={links.soloist}>{t.start.soloist}</a> · <a href={t.footer.guideHref}>{t.start.guide}</a>
+        </p>
+      </section>
+
+      <section class="wrap block">
+        <h2>{t.honest.title}</h2>
+        <ul class="grid three">
+          {t.honest.items.map(([title, body]) => (
+            <li class="card">
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-inner">
+        <div>
+          <img src={asset('simbolo-chico-noche.svg')} alt="" width="28" height="28" />
+          <p>
+            {t.footer.by} <a href={links.gumcraft}>Gumcraft Labs</a>.
+          </p>
+        </div>
+        <nav aria-label={lang === 'es' ? 'Pie de página' : 'Footer'}>
+          <a href={links.repo}>GitHub</a>
+          <a href={links.mail}>{t.footer.contact}</a>
+          <a href={t.footer.agreementHref}>{t.footer.agreement}</a>
+          <a href={t.footer.privacyHref}>{t.footer.privacy}</a>
+        </nav>
+        <p class="small">{t.footer.disclaimer}</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "jack45-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/arimo": "^5.2.0",
+    "@fontsource/besley": "^5.2.0",
+    "astro": "^7.5.3"
+  }
+}

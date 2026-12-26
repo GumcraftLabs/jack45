@@ -38,6 +38,7 @@ Ver `docs/architecture.md`. En resumen:
 - `crates/jack45-playback`: Soloist y el controlador.
 - `crates/jack45-ui`: sistema de diseño en Iced.
 - `crates/jack45-app`: binario `jack45`.
+- `web/`: landing de Jack45 en Astro, en español y en inglés, publicada en GitHub Pages por `.github/workflows/web.yml`. Es la página de descarga, no la interfaz de la app: la regla de «nada de navegador» sigue valiendo para la app.
 - `poc/`: PoC de Iced y Slint, fuera del workspace. Se usa solo como evidencia del ADR 0001.
 - `vendor/iced_tiny_skia`: renderer de software de Iced 0.14.1, parchado para que no deje restos al repintar. Está fuera del workspace y conserva el estilo de Iced. Ver su `PARCHE.md`.
 
@@ -67,6 +68,12 @@ JACK45_DEV_API=http://127.0.0.1:8899/v1 JACK45_DEV_ACCOUNTS=http://127.0.0.1:889
 ```
 
 El servidor entrega datos ficticios, acepta el login con cualquier `code` y anota cada orden de reproducción en el JSONL. Con `rechazar-coleccion` como tercer argumento rechaza el contexto de «Me gusta», y con `rechazar-desplazamiento`, el `offset` sobre una lista de canciones (DJ Jack), para probar cada plan B. Las variables solo aceptan `http://127.0.0.1:` y en release se ignoran.
+
+Para trabajar en la landing (Node 22.23 o superior; sus textos están en `web/src/i18n/copy.ts` y sus cifras salen de `docs/performance.md`):
+
+```bash
+cd web && npm ci && npm run dev
+```
 
 Para empaquetar el asistente de instalación: `scripts/package.sh` (deja `dist/jack45-setup` y `dist/Jack45-Setup.exe`). El asistente es el mismo binario `jack45` con `--setup` o con «setup» en el nombre; el desinstalador, con `--uninstall`. El ejecutable nunca lleva credenciales.
 
