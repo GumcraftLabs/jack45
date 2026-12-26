@@ -204,11 +204,13 @@ pub fn delete_after_exit(exe: &Path) -> Result<(), String> {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     // Las rutas van en variables de entorno, así ningún carácter suyo se lee
     // como parte de la orden. `ping` es la espera: 2 s y, si hace falta, 5 más.
+    // Con `/S`, `cmd` quita solo las comillas de los extremos. Sin ellas
+    // quitaría la primera y la última de las rutas, y no borraría nada.
     const SCRIPT: &str = concat!(
-        r#"/D /C "%SystemRoot%\System32\ping.exe" -n 3 127.0.0.1"#,
+        r#"/D /S /C ""%SystemRoot%\System32\ping.exe" -n 3 127.0.0.1"#,
         r#" & del /F /Q "%JACK45_EXE%""#,
         r#" & (if exist "%JACK45_EXE%" ("%SystemRoot%\System32\ping.exe" -n 6 127.0.0.1 & del /F /Q "%JACK45_EXE%"))"#,
-        r#" & rmdir "%JACK45_DIR%""#,
+        r#" & rmdir "%JACK45_DIR%"""#,
     );
     let system = std::env::var_os("SystemRoot").ok_or("no encuentro la carpeta de Windows")?;
     let dir = exe
@@ -663,11 +665,39 @@ mod tests {
         fs::create_dir_all(&dir).expect("crea");
         fs::write(&exe, "x").expect("escribe");
         delete_after_exit(&exe).expect("programa el borrado");
+        assert!(disappears(&dir));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    /// Lo mismo con el programa todavía abierto en el primer intento. Hace de
+    /// programa una copia de `cmd`, que se cierra sola a los 4 s.
+    #[cfg(windows)]
+    #[test]
+    fn windows_waits_for_the_program_to_close() {
+        let root = temp_root("abierto");
+        let dir = root.join("Jack45");
+        let exe = dir.join("jack45.exe");
+        fs::create_dir_all(&dir).expect("crea");
+        let system = std::env::var_os("SystemRoot").expect("carpeta de Windows");
+        fs::copy(Path::new(&system).join("System32").join("cmd.exe"), &exe).expect("copia");
+        let mut program = std::process::Command::new(&exe)
+            .args(["/D", "/C", "ping -n 5 127.0.0.1 >nul"])
+            .spawn()
+            .expect("abre el programa");
+        assert!(fs::remove_file(&exe).is_err(), "abierto no se puede borrar");
+        delete_after_exit(&exe).expect("programa el borrado");
+        assert!(program.wait().expect("se cierra").success());
+        assert!(disappears(&dir));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    /// Espera hasta 30 s a que `dir` ya no exista.
+    #[cfg(windows)]
+    fn disappears(dir: &Path) -> bool {
         let start = std::time::Instant::now();
         while dir.exists() && start.elapsed().as_secs() < 30 {
             std::thread::sleep(std::time::Duration::from_millis(200));
         }
-        assert!(!dir.exists());
-        let _ = fs::remove_dir_all(&root);
+        !dir.exists()
     }
 }
