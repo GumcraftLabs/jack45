@@ -60,7 +60,7 @@ jobs:
       # avisos.py, que corre package.sh, revisa las licencias de ambos sistemas.
       - run: rustup toolchain install && rustup target add x86_64-pc-windows-gnu
       - run: scripts/package.sh linux
-      - uses: actions/upload-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux
           path: dist/jack45-setup
@@ -81,7 +81,7 @@ jobs:
       - run: scripts/package.sh windows
 
       - id: sin-firmar
-        uses: actions/upload-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-sin-firmar
           path: dist/Jack45-Setup.exe
@@ -113,7 +113,7 @@ jobs:
             cp dist/Jack45-Setup.exe final/
             echo "Ejecutable sin firmar: SignPath no está configurado." >> "$GITHUB_STEP_SUMMARY"
           fi
-      - uses: actions/upload-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows
           path: final/Jack45-Setup.exe
@@ -128,7 +128,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           pattern: "{linux,windows}"
