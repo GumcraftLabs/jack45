@@ -1,0 +1,50 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["poc", "vendor"]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+publish = false
+
+
+[workspace.dependencies]
+jack45-core = { path = "crates/jack45-core" }
+jack45-auth = { path = "crates/jack45-auth" }
+jack45-spotify = { path = "crates/jack45-spotify" }
+jack45-playback = { path = "crates/jack45-playback" }
+jack45-ui = { path = "crates/jack45-ui" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+futures = { version = "0.3", default-features = false, features = ["std", "async-await"] }
+tokio = { version = "1", default-features = false }
+tracing = "0.1"
+url = "2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+todo = "warn"
+
+# Renderer de software de Iced con el cálculo de daño corregido: ver
+# vendor/iced_tiny_skia/PARCHE.md.
+[patch.crates-io]
+iced_tiny_skia = { path = "vendor/iced_tiny_skia" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2

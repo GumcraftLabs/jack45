@@ -1,0 +1,28 @@
+[package]
+name = "jack45-playback"
+description = "Motores de reproducción de Jack45 (Spotify Soloist) y controlador de reproducción."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+jack45-core.workspace = true
+jack45-spotify.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+futures.workspace = true
+tracing.workspace = true
+tokio = { workspace = true, features = ["process", "time", "sync", "macros", "rt", "fs", "net"] }
+tokio-stream = { version = "0.1", default-features = false, features = ["sync"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect"] }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", default-features = false, features = ["std", "process"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

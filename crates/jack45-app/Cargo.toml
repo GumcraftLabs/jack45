@@ -1,0 +1,64 @@
+[package]
+name = "jack45-app"
+description = "Jack45: cliente de escritorio nativo para Spotify."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "jack45"
+path = "src/main.rs"
+
+[features]
+default = ["tiny-skia"]
+# Renderer por software: menor memoria y sin dependencia de GPU (ADR 0001).
+tiny-skia = ["iced/tiny-skia"]
+# Renderer por GPU opcional. Con ambos compilados se elige con ICED_BACKEND.
+wgpu = ["iced/wgpu"]
+
+[dependencies]
+jack45-core.workspace = true
+jack45-auth.workspace = true
+jack45-spotify.workspace = true
+jack45-playback.workspace = true
+jack45-ui.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+futures.workspace = true
+tracing.workspace = true
+tokio = { workspace = true, features = ["rt", "time", "sync", "fs"] }
+iced = { version = "0.14", default-features = false, features = ["tokio", "svg", "canvas", "image-without-codecs", "crisp", "x11", "wayland"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+resvg = { version = "0.45", default-features = false }
+toml = "1"
+directories = "6"
+open = "5"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi"] }
+# Selector de archivos nativo del asistente (portal de escritorio en Linux,
+# diálogo del sistema en Windows y macOS). Sin GTK: no necesita pkg-config.
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
+
+# Teclas multimedia fuera de la ventana: MPRIS por D-Bus. zbus ya viene con
+# el llavero (Secret Service), así que no suma otra pila de D-Bus.
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = "5.15"
+
+# Accesos directos .lnk del asistente, escritos en Rust sin PowerShell.
+[target.'cfg(windows)'.dependencies]
+mslnk = "0.1"
+# «Aplicaciones instaladas»: la entrada del desinstalador en el registro.
+winreg = "0.56"
+# Teclas multimedia fuera de la ventana: SMTC. Encapsula las llamadas a
+# WinRT, que en Jack45 no se pueden hacer (`unsafe_code = "forbid"`).
+souvlaki = { version = "0.9", default-features = false }
+
+# build.rs: rasteriza el ícono oficial a .ico y lo incrusta en el .exe.
+[build-dependencies]
+resvg = { version = "0.45", default-features = false }
+embed-resource = "3"
+
+[lints]
+workspace = true

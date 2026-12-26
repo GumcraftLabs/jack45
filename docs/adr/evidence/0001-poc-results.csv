@@ -1,0 +1,6 @@
+etiqueta,arranque_ms,rss_reposo_kb,pss_reposo_kb,cpu_reposo_pct,cpu_scroll_pct,rss_scroll_kb,cpu_loader_pct
+iced-wgpu,1027,167592,140130,0.05,303.80,176684,311.70
+iced-tinyskia,526,24404,18816,0.05,96.00,24524,69.10
+slint-femtovg,1528,148476,118136,0.00,189.60,150688,113.50
+slint-software,1027,28388,22111,0.00,51.00,28460,5.40
+iced-tinyskia-16ms,526,24688,19087,0.05,95.60,24744,36.30

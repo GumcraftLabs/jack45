@@ -1,0 +1,98 @@
+// Slint proof of concept for ADR 0001. Not part of the product.
+import { ListView, Button } from "std-widgets.slint";
+import "../../../assets/fonts/Besley-Medium.ttf";
+
+export struct TrackRow { title: string, artist: string, duration: string }
+
+export component App inherits Window {
+    title: "Jack45 PoC Slint";
+    preferred-width: 1280px;
+    preferred-height: 800px;
+    background: #0B1B1A;
+    in property <[TrackRow]> tracks;
+    in property <bool> loader-on;
+    in property <angle> moustache-angle;
+    in property <angle> hat-angle;
+    in property <length> hat-ty;
+    callback toggle-loader();
+
+    VerticalLayout {
+        padding: 8px;
+        HorizontalLayout {
+            spacing: 8px;
+            Rectangle {
+                width: 240px;
+                background: #14302D;
+                border-radius: 12px;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 18px;
+                    alignment: start;
+                    Image { source: @image-url("../../../assets/brand/logo-escarcha.svg"); width: 160px; }
+                    Text { text: "Inicio"; color: #F4F8F6; font-size: 15px; }
+                    Text { text: "Buscar"; color: #F4F8F6; font-size: 15px; }
+                    Text { text: "Biblioteca"; color: #F4F8F6; font-size: 15px; }
+                }
+            }
+            VerticalLayout {
+                padding: 16px;
+                spacing: 16px;
+                Text { text: "Hola. Pon algo bueno."; font-family: "Besley"; font-weight: 500; font-size: 28px; color: #F4F8F6; }
+                ListView {
+                    for t in root.tracks: Rectangle {
+                        height: 56px;
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            VerticalLayout {
+                                alignment: center;
+                                Text { text: t.title; color: #F4F8F6; font-size: 15px; }
+                                Text { text: t.artist; color: #7FA8A1; font-size: 13px; }
+                            }
+                            Text { text: t.duration; color: #7FA8A1; font-size: 13px; vertical-alignment: center; horizontal-alignment: right; }
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                width: 300px;
+                background: #14302D;
+                border-radius: 12px;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 16px;
+                    alignment: start;
+                    Text { text: "Cola"; color: #F4F8F6; font-size: 15px; }
+                    Button { text: "Loader"; clicked => { root.toggle-loader(); } }
+                    if root.loader-on: Rectangle {
+                        width: 64px;
+                        height: 64px;
+                        Image {
+                            source: @image-url("../../common/loader-hat.svg");
+                            x: 5px; y: (-35px + root.hat-ty) * 0.5;
+                            width: 102px; height: 102px;
+                            transform-rotation: root.hat-angle;
+                        }
+                        Image {
+                            source: @image-url("../../common/loader-moustache.svg");
+                            x: 8px; y: 25px;
+                            width: 48px; height: 48px;
+                            transform-rotation: root.moustache-angle;
+                        }
+                    }
+                    if root.loader-on: Text { text: "Un momento. Ya suena."; color: #7FA8A1; font-size: 15px; }
+                }
+            }
+        }
+        Rectangle {
+            height: 72px;
+            HorizontalLayout {
+                padding: 16px;
+                spacing: 24px;
+                alignment: start;
+                Text { text: "Reproducir"; color: #6FDCC6; font-size: 15px; }
+                Text { text: "0:42 / 3:15"; color: #7FA8A1; font-size: 13px; }
+            }
+        }
+    }
+}

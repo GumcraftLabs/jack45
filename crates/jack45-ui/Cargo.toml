@@ -1,0 +1,15 @@
+[package]
+name = "jack45-ui"
+description = "Sistema de diseño nativo de Jack45 (Iced): tema, íconos, loader y componentes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+jack45-core.workspace = true
+iced = { version = "0.14", default-features = false, features = ["svg", "canvas", "image-without-codecs", "crisp", "x11", "wayland", "tiny-skia", "tokio"] }
+
+[lints]
+workspace = true

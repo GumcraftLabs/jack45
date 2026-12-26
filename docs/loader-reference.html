@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Loader de Jack45</title>
+<style>
+/* Copia este bloque y el <svg>. Cambia solo las dos variables.
+   --j45-fondo debe ser el color real que hay detrás: recorta el bigote cuando pasa sobre el sombrero. */
+.j45{--j45-color:#6FDCC6;--j45-fondo:#0B1B1A;display:block;overflow:visible}
+.j45-claro{--j45-color:#0B1B1A;--j45-fondo:#F4F8F6}
+.j45-hat,.j45-mo{fill:var(--j45-color)}
+.j45-mo{stroke:var(--j45-fondo);stroke-width:4;stroke-linejoin:round;paint-order:stroke}
+.j45-mo{transform-origin:64px 98px;animation:j45-giro 3.6s infinite}
+.j45-hat{transform-origin:112px 67px;animation:j45-sombrero 3.6s infinite}
+@keyframes j45-giro{0%{transform:rotate(0);animation-timing-function:cubic-bezier(.5,0,.8,.4)}37%{transform:rotate(360deg);animation-timing-function:cubic-bezier(.1,.7,.3,1)}41%{transform:rotate(371deg);animation-timing-function:ease-in-out}47%{transform:rotate(357deg);animation-timing-function:ease-in-out}53%,100%{transform:rotate(360deg)}}
+@keyframes j45-sombrero{0%,30%{transform:none;animation-timing-function:cubic-bezier(.1,.7,.3,1)}37%{transform:translateY(-5px) rotate(11deg);animation-timing-function:cubic-bezier(.5,0,.7,1)}46%{transform:rotate(-2deg);animation-timing-function:ease-in-out}52%{transform:rotate(1deg);animation-timing-function:ease-in-out}58%,100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.j45-mo,.j45-hat{animation:none}}
+body{margin:0;display:flex}.demo{flex:1;min-height:100vh;display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<div class="demo" style="background:#0B1B1A"><svg class="j45" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Cargando"><g class="j45-hat"><path d="M35.5 58.5C35.5 32 45.5 19 64 19C82.5 19 92.5 32 92.5 58.5C84 60.5 75 61 64 61C53 61 44 60.5 35.5 58.5Z"></path><path d="M17.5 54C25 61.5 41 65 64 65C87 65 103 61.5 110.5 54C113.5 51 117.5 53.5 116.5 57.5C113.5 70 93 77 64 77C35 77 14.5 70 11.5 57.5C10.5 53.5 14.5 51 17.5 54Z"></path></g><g class="j45-mo"><path d="M66.5 94.5C73.7 90 82.6 91.5 89.3 95.5C95.9 99.5 103.2 98 108.2 89.5C110.4 100 100.9 107.5 89.3 106.5C79.3 105.6 71.5 104.5 66.5 101.5A4.3 4.3 0 0 0 66.5 94.5Z"></path><path d="M61.5 94.5C54.3 90 45.4 91.5 38.7 95.5C32.1 99.5 24.8 98 19.8 89.5C17.6 100 27.1 107.5 38.7 106.5C48.7 105.6 56.5 104.5 61.5 101.5A4.3 4.3 0 0 1 61.5 94.5Z"></path></g></svg></div>
+<div class="demo" style="background:#F4F8F6"><svg class="j45 j45-claro" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Cargando"><g class="j45-hat"><path d="M35.5 58.5C35.5 32 45.5 19 64 19C82.5 19 92.5 32 92.5 58.5C84 60.5 75 61 64 61C53 61 44 60.5 35.5 58.5Z"></path><path d="M17.5 54C25 61.5 41 65 64 65C87 65 103 61.5 110.5 54C113.5 51 117.5 53.5 116.5 57.5C113.5 70 93 77 64 77C35 77 14.5 70 11.5 57.5C10.5 53.5 14.5 51 17.5 54Z"></path></g><g class="j45-mo"><path d="M66.5 94.5C73.7 90 82.6 91.5 89.3 95.5C95.9 99.5 103.2 98 108.2 89.5C110.4 100 100.9 107.5 89.3 106.5C79.3 105.6 71.5 104.5 66.5 101.5A4.3 4.3 0 0 0 66.5 94.5Z"></path><path d="M61.5 94.5C54.3 90 45.4 91.5 38.7 95.5C32.1 99.5 24.8 98 19.8 89.5C17.6 100 27.1 107.5 38.7 106.5C48.7 105.6 56.5 104.5 61.5 101.5A4.3 4.3 0 0 1 61.5 94.5Z"></path></g></svg></div>
+</body></html>

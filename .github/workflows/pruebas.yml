@@ -1,0 +1,62 @@
+# Lo mismo que pide CONTRIBUTING.md antes de enviar un cambio, en Linux y en
+# Windows. No usa secretos ni una cuenta de Spotify: las pruebas corren contra
+# servidores simulados.
+name: Pruebas
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # Para compilar aws-lc en Windows sin instalar NASM.
+  AWS_LC_SYS_PREBUILT_NASM: 1
+
+# Las acciones van fijadas a un commit, para que nadie pueda cambiarlas después.
+jobs:
+  estilo:
+    name: Formato y avisos de terceros
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # La versión de Rust y sus componentes salen de rust-toolchain.toml.
+      - run: rustup toolchain install
+      - run: cargo fmt --all -- --check
+      # avisos.py lee las licencias de lo que se distribuye en ambos sistemas.
+      - run: rustup target add x86_64-pc-windows-gnu
+      - run: cargo fetch --locked
+      - run: scripts/avisos.py --check
+
+  pruebas:
+    name: Pruebas en ${{ matrix.sistema }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sistema: Linux
+            runner: ubuntu-latest
+          - sistema: Windows
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
