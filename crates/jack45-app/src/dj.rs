@@ -31,6 +31,7 @@ use jack45_core::model::Track;
 use jack45_core::uri::SpotifyUri;
 use jack45_core::{Error, Result};
 use jack45_spotify::SpotifyClient;
+use jack45_ui::copy;
 
 use crate::rng::Rng;
 
@@ -73,11 +74,11 @@ pub enum SetKind {
 impl SetKind {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Top => "Lo que más escuchas",
-            Self::Forgotten => "Me gusta olvidados",
-            Self::RecentlySaved => "Recién guardadas",
-            Self::NewReleases => "Lanzamientos",
-            Self::Playlist => "Tu playlist",
+            Self::Top => copy::t().dj.top,
+            Self::Forgotten => copy::t().dj.forgotten,
+            Self::RecentlySaved => copy::t().dj.recently_saved,
+            Self::NewReleases => copy::t().dj.new_releases,
+            Self::Playlist => copy::t().dj.playlist,
         }
     }
 }
@@ -164,7 +165,7 @@ impl Dj {
                     self.played.insert(t.uri.clone());
                 }
                 if self.sets == 0 {
-                    set.intro = format!("Hola, soy Jack. {}", set.intro);
+                    set.intro = (copy::t().dj.hello)(&set.intro);
                 }
                 self.sets += 1;
                 return Some(set);
@@ -186,7 +187,7 @@ impl Dj {
     fn build(&mut self, kind: SetKind) -> Option<DjSet> {
         let (intro, mut tracks) = match kind {
             SetKind::Top => (
-                "Empezamos con lo que más escuchas últimamente.".to_string(),
+                copy::t().dj.intro_top.to_string(),
                 self.fresh(&self.pool.top),
             ),
             SetKind::Forgotten => {
@@ -198,14 +199,10 @@ impl Dj {
                     .into_iter()
                     .filter(|t| !recent.contains(&t.uri))
                     .collect();
-                (
-                    "Ahora, canciones que guardaste y que no aparecen en lo último que escuchaste."
-                        .to_string(),
-                    candidates,
-                )
+                (copy::t().dj.intro_forgotten.to_string(), candidates)
             }
             SetKind::RecentlySaved => (
-                "Vamos con lo último que guardaste en Me gusta.".to_string(),
+                copy::t().dj.intro_recently_saved.to_string(),
                 self.fresh(&self.pool.liked_latest),
             ),
             SetKind::NewReleases => {
@@ -222,19 +219,10 @@ impl Dj {
                     }
                     tracks.extend(fresh);
                 }
-                (
-                    format!(
-                        "Lo más reciente de artistas que sigues: {}.",
-                        join_spanish(&artists)
-                    ),
-                    tracks,
-                )
+                ((copy::t().dj.intro_new_releases)(&artists), tracks)
             }
             SetKind::Playlist => match &self.pool.playlist {
-                Some((name, list)) => (
-                    format!("Ahora, un recorrido por tu playlist «{name}»."),
-                    self.fresh(list),
-                ),
+                Some((name, list)) => ((copy::t().dj.intro_playlist)(name), self.fresh(list)),
                 None => (String::new(), Vec::new()),
             },
         };
@@ -619,15 +607,6 @@ pub async fn forget_memory(path: PathBuf) {
         && e.kind() != std::io::ErrorKind::NotFound
     {
         tracing::warn!("no se pudo borrar la cola de DJ Jack: {e}");
-    }
-}
-
-/// «A», «A y B», «A, B y C».
-fn join_spanish(items: &[String]) -> String {
-    match items {
-        [] => String::new(),
-        [one] => one.clone(),
-        [rest @ .., last] => format!("{} y {last}", rest.join(", ")),
     }
 }
 

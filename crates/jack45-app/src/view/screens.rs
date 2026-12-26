@@ -93,13 +93,13 @@ pub fn home(app: &App) -> Element<'_, Message> {
                     true,
                 )
             }));
-            col = col.push(section("Escuchaste hace poco", rows.into()));
+            col = col.push(section(copy::t().library.recent, rows.into()));
         }
         if let Ok(top) = &h.top
             && !top.is_empty()
         {
             any = true;
-            col = col.push(section("Lo que más escuchas", track_list(app, top, 10)));
+            col = col.push(section(copy::t().library.top, track_list(app, top, 10)));
         }
         if let Ok(pl) = &h.playlists
             && !pl.is_empty()
@@ -115,39 +115,39 @@ pub fn home(app: &App) -> Element<'_, Message> {
                         &p.name,
                         p.owner_name.clone().unwrap_or_default(),
                         Message::Navigate(Screen::Playlist(p.uri.clone())),
-                        MenuItem::simple(&p.uri, &p.name, "Playlist".into()),
+                        MenuItem::simple(&p.uri, &p.name, copy::t().library.playlist.into()),
                     )
                 })
                 .collect();
-            col = col.push(section("Tus playlists", cards(items)));
+            col = col.push(section(copy::t().library.your_playlists, cards(items)));
         }
         if !any {
             col = col.push(message_state(
-                copy::EMPTY_LIST,
-                Some(("Buscar", Message::Navigate(Screen::Search))),
+                copy::t().common.empty_list,
+                Some((copy::t().common.search, Message::Navigate(Screen::Search))),
             ));
         }
-        titled_page(copy::WELCOME, col)
+        titled_page(copy::t().library.welcome, col)
     })
 }
 
 // ---- Búsqueda ----
 
 pub fn search(app: &App) -> Element<'_, Message> {
-    let input = text_input("Canciones, álbumes, artistas o podcasts", &app.search.query)
+    let input = text_input(copy::t().library.search_hint, &app.search.query)
         .id(iced::widget::Id::new(SEARCH_INPUT))
         .on_input(Message::SearchChanged)
         .padding([space::M, space::L])
         .size(17)
         .style(theme::input);
     let filters: [(Option<SearchType>, &str); 7] = [
-        (None, "Todo"),
-        (Some(SearchType::Track), "Canciones"),
-        (Some(SearchType::Album), "Álbumes"),
-        (Some(SearchType::Artist), "Artistas"),
-        (Some(SearchType::Playlist), "Playlists"),
-        (Some(SearchType::Show), "Podcasts"),
-        (Some(SearchType::Episode), "Episodios"),
+        (None, copy::t().library.all),
+        (Some(SearchType::Track), copy::t().library.songs),
+        (Some(SearchType::Album), copy::t().library.albums),
+        (Some(SearchType::Artist), copy::t().library.artists),
+        (Some(SearchType::Playlist), copy::t().library.playlists),
+        (Some(SearchType::Show), copy::t().library.podcasts),
+        (Some(SearchType::Episode), copy::t().library.episodes),
     ];
     let chips = row(filters.into_iter().map(|(f, label)| {
         button(text(label).size(type_scale::LABEL))
@@ -160,18 +160,21 @@ pub fn search(app: &App) -> Element<'_, Message> {
     .wrap();
 
     let results: Element<'_, Message> = match &app.search.results {
-        None => message_state(copy::EMPTY_LIST, None),
+        None => message_state(copy::t().common.empty_list, None),
         some => loaded(app, some.as_ref(), |r| {
             if r.is_empty() {
-                return message_state(copy::NO_RESULTS, None);
+                return message_state(copy::t().library.no_results, None);
             }
             let mut col = column![].spacing(space::XXL);
             if !r.tracks.is_empty() {
-                col = col.push(section("Canciones", track_list(app, &r.tracks, 10)));
+                col = col.push(section(
+                    copy::t().library.songs,
+                    track_list(app, &r.tracks, 10),
+                ));
             }
             let groups: [(&str, Vec<Element<'_, Message>>); 5] = [
                 (
-                    "Artistas",
+                    copy::t().library.artists,
                     r.artists
                         .iter()
                         .map(|a| {
@@ -179,15 +182,15 @@ pub fn search(app: &App) -> Element<'_, Message> {
                                 app,
                                 &a.artwork,
                                 &a.name,
-                                "Artista".into(),
+                                copy::t().library.artist.into(),
                                 Message::Navigate(Screen::Artist(a.uri.clone())),
-                                MenuItem::simple(&a.uri, &a.name, "Artista".into()),
+                                MenuItem::simple(&a.uri, &a.name, copy::t().library.artist.into()),
                             )
                         })
                         .collect(),
                 ),
                 (
-                    "Álbumes",
+                    copy::t().library.albums,
                     r.albums
                         .iter()
                         .map(|a| {
@@ -204,7 +207,7 @@ pub fn search(app: &App) -> Element<'_, Message> {
                         .collect(),
                 ),
                 (
-                    "Playlists",
+                    copy::t().library.playlists,
                     r.playlists
                         .iter()
                         .map(|p| {
@@ -214,13 +217,17 @@ pub fn search(app: &App) -> Element<'_, Message> {
                                 &p.name,
                                 p.owner_name.clone().unwrap_or_default(),
                                 Message::Navigate(Screen::Playlist(p.uri.clone())),
-                                MenuItem::simple(&p.uri, &p.name, "Playlist".into()),
+                                MenuItem::simple(
+                                    &p.uri,
+                                    &p.name,
+                                    copy::t().library.playlist.into(),
+                                ),
                             )
                         })
                         .collect(),
                 ),
                 (
-                    "Podcasts",
+                    copy::t().library.podcasts,
                     r.shows
                         .iter()
                         .map(|s| {
@@ -228,15 +235,15 @@ pub fn search(app: &App) -> Element<'_, Message> {
                                 app,
                                 &s.artwork,
                                 &s.name,
-                                "Podcast".into(),
+                                copy::t().library.podcast.into(),
                                 Message::PlayContext(s.uri.clone(), None),
-                                MenuItem::simple(&s.uri, &s.name, "Podcast".into()),
+                                MenuItem::simple(&s.uri, &s.name, copy::t().library.podcast.into()),
                             )
                         })
                         .collect(),
                 ),
                 (
-                    "Episodios",
+                    copy::t().library.episodes,
                     r.episodes
                         .iter()
                         .map(|e| {
@@ -261,10 +268,15 @@ pub fn search(app: &App) -> Element<'_, Message> {
             page(col)
         }),
     };
-    column![content_title("Buscar"), input, chips, results]
-        .spacing(space::L)
-        .height(Length::Fill)
-        .into()
+    column![
+        content_title(copy::t().common.search),
+        input,
+        chips,
+        results
+    ]
+    .spacing(space::L)
+    .height(Length::Fill)
+    .into()
 }
 
 // ---- Biblioteca ----
@@ -282,8 +294,8 @@ pub fn library(app: &App, tab: LibraryTab) -> Element<'_, Message> {
     let body = loaded(app, app.library.get(&tab), |d| {
         if d.items.is_empty() {
             return message_state(
-                copy::EMPTY_LIST,
-                Some(("Buscar", Message::Navigate(Screen::Search))),
+                copy::t().common.empty_list,
+                Some((copy::t().common.search, Message::Navigate(Screen::Search))),
             );
         }
         let list = virtual_list(
@@ -304,7 +316,7 @@ pub fn library(app: &App, tab: LibraryTab) -> Element<'_, Message> {
         }
         col.into()
     });
-    column![content_title("Tu biblioteca"), tabs, body]
+    column![content_title(copy::t().library.your_library), tabs, body]
         .spacing(space::L)
         .height(Length::Fill)
         .into()
@@ -314,14 +326,14 @@ pub fn library(app: &App, tab: LibraryTab) -> Element<'_, Message> {
 fn liked_header<'a>(total: Option<u32>) -> Element<'a, Message> {
     let mut r = row![
         play_button(
-            "Reproducir",
+            copy::t().common.play,
             Some(Message::PlayLiked {
                 start: None,
                 shuffle: false
             })
         ),
         secondary_button(
-            "Aleatorio",
+            copy::t().common.shuffle,
             Some(Message::PlayLiked {
                 start: None,
                 shuffle: true
@@ -331,11 +343,7 @@ fn liked_header<'a>(total: Option<u32>) -> Element<'a, Message> {
     .spacing(space::S)
     .align_y(Alignment::Center);
     if let Some(n) = total {
-        r = r.push(caption(if n == 1 {
-            "1 canción".to_string()
-        } else {
-            format!("{n} canciones")
-        }));
+        r = r.push(caption(songs(n as usize)));
     }
     r.into()
 }
@@ -362,13 +370,17 @@ fn library_row<'a>(app: &'a App, items: &'a LibraryItems, i: usize) -> Element<'
                 &p.artwork,
                 &p.name,
                 match (&p.owner_name, p.total_items) {
-                    (Some(o), Some(n)) => format!("{o} · {n} elementos"),
+                    (Some(o), Some(n)) => format!("{o} · {}", item_count(n)),
                     (Some(o), None) => o.clone(),
-                    (None, Some(n)) => format!("{n} elementos"),
+                    (None, Some(n)) => item_count(n),
                     (None, None) => String::new(),
                 },
                 Message::Navigate(Screen::Playlist(p.uri.clone())),
-                Some(MenuItem::simple(&p.uri, &p.name, "Playlist".into())),
+                Some(MenuItem::simple(
+                    &p.uri,
+                    &p.name,
+                    copy::t().library.playlist.into(),
+                )),
             ),
             None => Space::new().into(),
         },
@@ -391,7 +403,7 @@ fn library_row<'a>(app: &'a App, items: &'a LibraryItems, i: usize) -> Element<'
                 app,
                 &a.artwork,
                 &a.name,
-                "Artista".into(),
+                copy::t().library.artist.into(),
                 Message::Navigate(Screen::Artist(a.uri.clone())),
                 None,
             ),
@@ -402,9 +414,13 @@ fn library_row<'a>(app: &'a App, items: &'a LibraryItems, i: usize) -> Element<'
                 app,
                 &s.artwork,
                 &s.name,
-                "Podcast".into(),
+                copy::t().library.podcast.into(),
                 Message::PlayContext(s.uri.clone(), None),
-                Some(MenuItem::simple(&s.uri, &s.name, "Podcast".into())),
+                Some(MenuItem::simple(
+                    &s.uri,
+                    &s.name,
+                    copy::t().library.podcast.into(),
+                )),
             ),
             None => Space::new().into(),
         },
@@ -441,12 +457,12 @@ fn save_toggle<'a>(
     let saved = saved?;
     let (label, msg) = if saved {
         (
-            "Quitar de tu biblioteca",
+            copy::t().library.remove,
             Message::ToggleSaved(uri.clone(), false),
         )
     } else {
         (
-            "Guardar en tu biblioteca",
+            copy::t().library.save,
             Message::ToggleSaved(uri.clone(), true),
         )
     };
@@ -469,7 +485,7 @@ pub fn detail(app: &App) -> Element<'_, Message> {
                 (false, n) => format!("{year} · {}", songs(n)),
             };
             let mut actions = vec![play_button(
-                "Reproducir",
+                copy::t().common.play,
                 Some(Message::PlayContext(al.uri.clone(), None)),
             )];
             if let Some(t) = save_toggle(app, &al.uri, a.saved) {
@@ -497,7 +513,7 @@ pub fn detail(app: &App) -> Element<'_, Message> {
                 header(
                     app,
                     &al.artwork,
-                    "Álbum",
+                    copy::t().library.album,
                     &al.name,
                     vec![artists, meta],
                     actions,
@@ -513,10 +529,7 @@ pub fn detail(app: &App) -> Element<'_, Message> {
             let pl = &p.playlist;
             let mine = app.profile.as_ref().is_some_and(|me| me.id == pl.owner_id);
             let owner = pl.owner_name.clone().unwrap_or_default();
-            let total = pl
-                .total_items
-                .map(|n| format!("{n} elementos"))
-                .unwrap_or_default();
+            let total = pl.total_items.map(item_count).unwrap_or_default();
             let meta = [owner, total]
                 .into_iter()
                 .filter(|s| !s.is_empty())
@@ -524,11 +537,11 @@ pub fn detail(app: &App) -> Element<'_, Message> {
                 .join(" · ");
             let lines = vec![pl.description.clone().unwrap_or_default(), meta];
             let actions = vec![play_button(
-                "Reproducir",
+                copy::t().common.play,
                 Some(Message::PlayContext(pl.uri.clone(), None)),
             )];
             let body: Element<'_, Message> = if p.tracks.is_empty() {
-                message_state(copy::EMPTY_LIST, None)
+                message_state(copy::t().common.empty_list, None)
             } else {
                 let list = virtual_list(
                     MAIN_SCROLL,
@@ -565,7 +578,7 @@ pub fn detail(app: &App) -> Element<'_, Message> {
                 header(
                     app,
                     &pl.artwork,
-                    "Playlist",
+                    copy::t().library.playlist,
                     &pl.name,
                     lines,
                     actions,
@@ -587,13 +600,13 @@ pub fn detail(app: &App) -> Element<'_, Message> {
                 .collect::<Vec<_>>()
                 .join(", ");
             let actions = vec![play_button(
-                "Reproducir",
+                copy::t().common.play,
                 Some(Message::PlayContext(ar.uri.clone(), None)),
             )];
             let mut col = column![header(
                 app,
                 &ar.artwork,
-                "Artista",
+                copy::t().library.artist,
                 &ar.name,
                 vec![genres],
                 actions,
@@ -602,13 +615,13 @@ pub fn detail(app: &App) -> Element<'_, Message> {
             .spacing(space::XXL);
             if !a.albums.is_empty() {
                 col = col.push(section(
-                    "Álbumes",
+                    copy::t().library.albums,
                     cards(album_cards(app, &a.albums, &ar.name)),
                 ));
             }
             if !a.singles.is_empty() {
                 col = col.push(section(
-                    "Sencillos y EP",
+                    copy::t().library.singles,
                     cards(album_cards(app, &a.singles, &ar.name)),
                 ));
             }
@@ -647,8 +660,8 @@ fn album_cards<'a>(
 pub fn now_playing(app: &App) -> Element<'_, Message> {
     let Some(item) = app.playback().and_then(|s| s.item.as_ref()) else {
         return message_state(
-            copy::NOTHING_PLAYING,
-            Some(("Buscar", Message::Navigate(Screen::Search))),
+            copy::t().player.nothing,
+            Some((copy::t().common.search, Message::Navigate(Screen::Search))),
         );
     };
     let mut info = column![
@@ -699,33 +712,43 @@ pub fn devices(app: &App) -> Element<'_, Message> {
     let local: Element<'_, Message> = {
         let (text_main, action): (String, Option<(&str, Message)>) = match &app.engine_state {
             EngineState::Off => (
-                copy::REMOTE_ONLY.into(),
-                Some(("Ajustes", Message::Navigate(Screen::Settings))),
+                copy::t().settings.remote_body.into(),
+                Some((
+                    copy::t().common.settings,
+                    Message::Navigate(Screen::Settings),
+                )),
             ),
-            EngineState::NotConfigured(why) => (
-                format!("{} {why}", copy::ENGINE_SETUP),
-                Some(("Ajustes", Message::Navigate(Screen::Settings))),
+            EngineState::NotConfigured(missing) => (
+                format!("{} {}", copy::t().settings.soloist_body, missing.text()),
+                Some((
+                    copy::t().common.settings,
+                    Message::Navigate(Screen::Settings),
+                )),
             ),
-            EngineState::Starting(_) => ("Iniciando Spotify Soloist.".into(), None),
+            EngineState::Starting(_) => (copy::t().devices.starting.into(), None),
             EngineState::Failed(e) => (
                 copy::error_message(&jack45_core::Error::Playback(e.clone())).into(),
-                Some(("Reintentar", Message::StartEngine)),
+                Some((copy::t().common.retry, Message::StartEngine)),
             ),
-            EngineState::Running if !app.local.link.logged_in => (copy::PAIRING.into(), None),
+            EngineState::Running if !app.local.link.logged_in => {
+                (copy::t().devices.pairing.into(), None)
+            }
             EngineState::Running if app.local.state.is_active => {
-                ("Jack45 está sonando en este equipo.".into(), None)
+                (copy::t().devices.playing.into(), None)
             }
             EngineState::Running => (
-                "Jack45 está listo en este equipo.".into(),
-                Some(("Escuchar aquí", Message::ActivateLocal)),
+                copy::t().devices.ready.into(),
+                Some((copy::t().devices.listen_here, Message::ActivateLocal)),
             ),
         };
         let mut col = column![
             row![
                 icon(Icon::Device, size::ICON, role::accent()),
-                text(format!("{} · este equipo", app.cfg.playback.device_name))
-                    .size(type_scale::BODY)
-                    .font(theme::SYSTEM_SEMIBOLD),
+                text((copy::t().devices.this_device)(
+                    &app.cfg.playback.device_name
+                ))
+                .size(type_scale::BODY)
+                .font(theme::SYSTEM_SEMIBOLD),
             ]
             .spacing(space::S)
             .align_y(Alignment::Center),
@@ -753,12 +776,12 @@ pub fn devices(app: &App) -> Element<'_, Message> {
             .filter(|d| &d.name != local_name || app.engine.is_none())
             .collect();
         if others.is_empty() {
-            return caption("No hay otros dispositivos con Spotify abierto en tu cuenta.").into();
+            return caption(copy::t().devices.none).into();
         }
         column(others.into_iter().map(|d| {
             let mut sub = d.kind.clone();
             if d.is_active {
-                sub = format!("{sub} · sonando");
+                sub = (copy::t().devices.active)(&sub);
             }
             let target =
                 d.id.clone()
@@ -796,14 +819,14 @@ pub fn devices(app: &App) -> Element<'_, Message> {
     });
     page(
         column![
-            brand_title("Dispositivos", type_scale::TITLE),
+            brand_title(copy::t().devices.title, type_scale::TITLE),
             local,
             row![
-                text("Otros dispositivos")
+                text(copy::t().devices.others)
                     .size(type_scale::SUBTITLE)
                     .font(theme::BESLEY),
                 Space::new().width(Length::Fill),
-                secondary_button("Actualizar", Some(Message::LoadDevices)),
+                secondary_button(copy::t().devices.refresh, Some(Message::LoadDevices)),
             ]
             .align_y(Alignment::Center),
             list,
@@ -812,52 +835,48 @@ pub fn devices(app: &App) -> Element<'_, Message> {
     )
 }
 
-/// DJ Jack: sets armados con tu música, uno tras otro.
 /// «1 canción», «8 canciones».
 fn songs(n: usize) -> String {
-    if n == 1 {
-        "1 canción".into()
-    } else {
-        format!("{n} canciones")
-    }
+    (copy::t().library.song_count)(n)
 }
 
+/// «12 elementos», para las playlists.
+fn item_count(n: u32) -> String {
+    (copy::t().library.item_count)(n as usize)
+}
+
+/// DJ Jack: sets armados con tu música, uno tras otro.
 pub fn dj(app: &App) -> Element<'_, Message> {
-    let about = text(
-        "Jack arma sets con tu música: lo que más escuchas, me gusta que hace rato no suenan, \
-         lo nuevo de artistas que sigues y tus playlists. Cada canción suena entera; \
-         Jack habla aquí, no encima de la música.",
-    )
-    .size(type_scale::BODY)
-    .color(role::text_soft());
+    let about = text(copy::t().dj.about)
+        .size(type_scale::BODY)
+        .color(role::text_soft());
     let caps = app.playback_caps();
     let can_play = caps.play_uri;
     let body: Element<'_, Message> = match &app.dj {
         DjState::Off => {
-            let mut col = column![play_button("Empezar", can_play.then_some(Message::DjStart))]
-                .spacing(space::M);
+            let mut col = column![play_button(
+                copy::t().dj.start,
+                can_play.then_some(Message::DjStart)
+            )]
+            .spacing(space::M);
             if let Some(n) = app
                 .dj_last
                 .as_ref()
                 .map(DjMemory::track_count)
                 .filter(|n| *n > 0)
             {
-                col = col.push(caption(format!(
-                    "Tu sesión anterior quedó guardada: {}. Jack arma una nueva y la deja \
-                     detrás; con «Anterior» vuelves a ella.",
-                    songs(n)
-                )));
+                col = col.push(caption((copy::t().dj.saved_session)(&songs(n))));
             }
             col.into()
         }
         DjState::Loading(_) => small_loader(app),
         DjState::Failed(jack45_core::Error::NotFound) => message_state(
-            "Aún no hay suficiente música tuya para armar un set. Guarda algunas canciones y vuelve.",
-            Some(("Reintentar", Message::DjStart)),
+            copy::t().dj.not_enough,
+            Some((copy::t().common.retry, Message::DjStart)),
         ),
         DjState::Failed(e) => message_state(
             copy::error_message(e),
-            Some(("Reintentar", Message::DjStart)),
+            Some((copy::t().common.retry, Message::DjStart)),
         ),
         DjState::On(run) => {
             let (label, intro, tracks) = run.now().map_or(("", "", &[][..]), |s| {
@@ -877,8 +896,11 @@ pub fn dj(app: &App) -> Element<'_, Message> {
             .width(Length::Fill)
             .style(card);
             let actions = row![
-                secondary_button("Otro set", run.next().map(|_| Message::DjAnotherSet)),
-                secondary_button("Parar", Some(Message::DjStop)),
+                secondary_button(
+                    copy::t().dj.another,
+                    run.next().map(|_| Message::DjAnotherSet)
+                ),
+                secondary_button(copy::t().dj.stop, Some(Message::DjStop)),
             ]
             .spacing(space::S);
             // Al elegir una canción, lo anterior queda detrás (ver
@@ -897,21 +919,14 @@ pub fn dj(app: &App) -> Element<'_, Message> {
             .spacing(space::XS);
             let mut col = column![saying, actions, rows].spacing(space::L);
             col = col.push(caption(match run.next() {
-                Some(next) => format!(
-                    "Después: {}, {}.",
-                    next.kind.label(),
-                    songs(next.tracks.len())
-                ),
-                None => "Jack ya puso todo lo nuevo que encontró en tu música.".into(),
+                Some(next) => {
+                    (copy::t().dj.next_set)(&next.kind.label(), &songs(next.tracks.len()))
+                }
+                None => copy::t().dj.ran_out.into(),
             }));
-            col = col.push(caption(
-                "Al parar, Jack deja de armar sets. Lo que ya mandó a Spotify sigue sonando.",
-            ));
+            col = col.push(caption(copy::t().dj.stop_note));
             if !run.past.is_empty() {
-                let mut list = column![caption(
-                    "Quedó detrás del primer set: con «Anterior» vuelves a ella, o elige una canción."
-                )]
-                .spacing(space::M);
+                let mut list = column![caption(copy::t().dj.last_session_note)].spacing(space::M);
                 let mut i = 0;
                 for past in &run.past {
                     let mut group = column![caption(past.kind.label())].spacing(space::XS);
@@ -928,7 +943,7 @@ pub fn dj(app: &App) -> Element<'_, Message> {
                     }
                     list = list.push(group);
                 }
-                col = col.push(section("Tu sesión anterior", list.into()));
+                col = col.push(section(copy::t().dj.last_session, list.into()));
             }
             col.into()
         }

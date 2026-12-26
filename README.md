@@ -1,5 +1,7 @@
 # Jack45
 
+[Read this in English](README.en.md)
+
 **Tu música, sin peso.**
 
 Cliente de escritorio para Spotify, nativo y escrito en Rust. La interfaz está hecha con [Iced](https://github.com/iced-rs/iced) y no usa navegador, WebView ni Electron.
@@ -10,7 +12,7 @@ Cliente de escritorio para Spotify, nativo y escrito en Rust. La interfaz está 
 
 ## Estado
 
-Versión 0.4.0, en desarrollo. Ya funciona:
+Versión 0.5.0, en desarrollo. Ya funciona:
 
 - Conexión con Spotify por OAuth PKCE, con la sesión guardada en el llavero del sistema.
 - Inicio, búsqueda, biblioteca (playlists, canciones, álbumes, artistas, podcasts y episodios), álbumes, playlists y artistas.
@@ -18,6 +20,7 @@ Versión 0.4.0, en desarrollo. Ya funciona:
 - «Me gusta» completo, en orden o en aleatorio, con su propia entrada en el menú.
 - DJ Jack: sets armados con tu música (lo que más escuchas, me gusta olvidados, lo nuevo de artistas que sigues y tus playlists), con una frase que cuenta qué viene. Habla en pantalla, no sobre la música, y no descubre música nueva porque la API ya no lo permite. El DJ de Spotify (DJ Livi) no tiene API pública. Guarda en disco la última cola a medida que crece: al volver a empezar, incluso después de un corte de luz, arma una cola nueva y deja la anterior detrás, a la que se vuelve con «Anterior». La cola guardada vence a los 7 días.
 - Teclas multimedia, también las que se usan con Fn: reproducir, pausar, siguiente y anterior. Funcionan con Jack45 al frente y, gracias a MPRIS en Linux y SMTC en Windows, también desde cualquier otra ventana.
+- En español y en inglés: usa el idioma de tu sistema y se cambia en Ajustes.
 - Tema claro y oscuro, en Ajustes.
 - Mini reproductor siempre visible (Ctrl+M; Esc vuelve).
 - Barra de reproducción, cola, dispositivos, menú contextual y atajos de teclado.
@@ -143,6 +146,7 @@ soloist_binary = "/ruta/a/soloist"
 device_name = "Jack45"
 
 [appearance]
+language = "es"         # o "en"; sin esta línea, el del sistema
 show_queue = true
 reduce_motion = false
 
@@ -150,7 +154,7 @@ reduce_motion = false
 images_mb = 48
 
 [legal]
-accepted = "2026-12-25" # versión aceptada del acuerdo y la política
+accepted = "2026-12-26" # versión aceptada del acuerdo y la política
 ```
 
 El refresh token de Spotify y la API key de Soloist **solo** se guardan en el llavero del sistema. Si el llavero no está disponible, la sesión dura hasta cerrar Jack45 y la app lo avisa.

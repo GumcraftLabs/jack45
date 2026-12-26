@@ -1,6 +1,6 @@
 # Acuerdo de uso de Jack45
 
-Vigente desde el 25 de diciembre de 2026.
+Vigente desde el 26 de diciembre de 2026.
 
 Este acuerdo es entre tú y Gumcraft Labs, autor de Jack45. Si no lo aceptas, no puedes usar el programa.
 
@@ -55,6 +55,10 @@ Las licencias MIT y Apache-2.0 rigen el código de Jack45. Este acuerdo rige el 
 
 - Si este acuerdo cambia, Jack45 te lo mostrará y te pedirá aceptarlo otra vez.
 - Puedes terminarlo cuando quieras: cierra sesión y deja de usar Jack45, o desinstálalo.
+
+## Idiomas
+
+Este acuerdo está en español y en inglés. Si hay diferencias, vale el texto en español.
 
 ## Contacto
 

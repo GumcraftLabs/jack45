@@ -12,14 +12,15 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use jack45_ui::copy::{self, Lang};
+
 const MIT: &str = include_str!("../../../LICENSE-MIT");
 const APACHE: &str = include_str!("../../../LICENSE-APACHE");
-const BRAND: &str = include_str!("../../../MARCA.md");
 const THIRD_PARTY: &str = include_str!("../../../assets/legal/avisos-de-terceros.txt");
 
 /// Versión del acuerdo y de la política. Si cambia lo que dicen, se cambia
 /// junto con la fecha de ambos textos, y Jack45 vuelve a pedir que se acepten.
-pub const VERSION: &str = "2026-12-25";
+pub const VERSION: &str = "2026-12-26";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LegalDoc {
@@ -30,17 +31,23 @@ pub enum LegalDoc {
 impl LegalDoc {
     pub fn title(self) -> &'static str {
         match self {
-            Self::Terms => "Acuerdo de uso",
-            Self::Privacy => "Política de privacidad",
+            Self::Terms => copy::t().legal.terms,
+            Self::Privacy => copy::t().legal.privacy,
         }
     }
 
     /// Markdown con un párrafo por línea: título, secciones y listas, sin
     /// formato dentro del texto. Es lo que sabe mostrar `view/legal.rs`.
     pub fn text(self) -> &'static str {
-        match self {
-            Self::Terms => include_str!("../../../ACUERDO.md"),
-            Self::Privacy => include_str!("../../../PRIVACIDAD.md"),
+        self.text_in(copy::lang())
+    }
+
+    pub fn text_in(self, lang: Lang) -> &'static str {
+        match (self, lang) {
+            (Self::Terms, Lang::Es) => include_str!("../../../ACUERDO.md"),
+            (Self::Terms, Lang::En) => include_str!("../../../ACUERDO.en.md"),
+            (Self::Privacy, Lang::Es) => include_str!("../../../PRIVACIDAD.md"),
+            (Self::Privacy, Lang::En) => include_str!("../../../PRIVACIDAD.en.md"),
         }
     }
 }
@@ -48,7 +55,7 @@ impl LegalDoc {
 /// Dónde queda la copia de las licencias: junto al programa en Windows y en la carpeta de
 /// documentación del usuario en el resto.
 pub fn path() -> Result<PathBuf, String> {
-    let base = directories::BaseDirs::new().ok_or("no encuentro tu carpeta personal")?;
+    let base = directories::BaseDirs::new().ok_or(copy::t().install.no_home)?;
     let dir = if cfg!(windows) {
         base.data_local_dir().join("Programs").join("Jack45")
     } else {
@@ -60,26 +67,25 @@ pub fn path() -> Result<PathBuf, String> {
 /// Escribe las licencias en `path`. Bloqueante.
 pub fn write(path: &Path) -> Result<(), String> {
     if let Some(dir) = path.parent() {
-        fs::create_dir_all(dir).map_err(|e| format!("no pude crear {} ({e})", dir.display()))?;
+        fs::create_dir_all(dir).map_err(|e| (copy::t().install.create)(&dir.display(), &e))?;
     }
-    fs::write(path, text()).map_err(|e| format!("no pude escribir {} ({e})", path.display()))
+    fs::write(path, text(copy::lang())).map_err(|e| (copy::t().install.write)(&path.display(), &e))
 }
 
 /// Deja la copia al día y la abre. Bloqueante.
 pub fn open() -> Result<(), String> {
     let path = path()?;
     write(&path)?;
-    open::that_detached(&path).map_err(|e| format!("no pude abrir {} ({e})", path.display()))
+    open::that_detached(&path).map_err(|e| (copy::t().install.open)(&path.display(), &e))
 }
 
-fn text() -> String {
-    format!(
-        "LICENCIAS DE JACK45 {}\n\n\
-         Puedes usar el código de Jack45 bajo la licencia MIT o la Apache-2.0, la que prefieras.\n\
-         Después vienen las condiciones del nombre y el logo, y los avisos de terceros.\n\n\n\
-         {MIT}\n\n{APACHE}\n\n{BRAND}\n\n{THIRD_PARTY}",
-        env!("CARGO_PKG_VERSION"),
-    )
+fn text(lang: Lang) -> String {
+    let intro = (lang.texts().legal.licenses)(&env!("CARGO_PKG_VERSION"));
+    let brand = match lang {
+        Lang::Es => include_str!("../../../MARCA.md"),
+        Lang::En => include_str!("../../../MARCA.en.md"),
+    };
+    format!("{intro}\n\n\n{MIT}\n\n{APACHE}\n\n{brand}\n\n{THIRD_PARTY}")
 }
 
 #[cfg(test)]
@@ -89,19 +95,19 @@ mod tests {
     /// La fecha de los dos textos es la versión que se acepta.
     #[test]
     fn agreement_and_policy_carry_the_accepted_version() {
-        const MONTHS: [&str; 12] = [
-            "enero",
-            "febrero",
-            "marzo",
-            "abril",
-            "mayo",
-            "junio",
-            "julio",
-            "agosto",
-            "septiembre",
-            "octubre",
-            "noviembre",
-            "diciembre",
+        const MONTHS: [(&str, &str); 12] = [
+            ("enero", "January"),
+            ("febrero", "February"),
+            ("marzo", "March"),
+            ("abril", "April"),
+            ("mayo", "May"),
+            ("junio", "June"),
+            ("julio", "July"),
+            ("agosto", "August"),
+            ("septiembre", "September"),
+            ("octubre", "October"),
+            ("noviembre", "November"),
+            ("diciembre", "December"),
         ];
         let mut parts = VERSION.split('-').map(|n| n.parse::<usize>().unwrap());
         let (y, m, d) = (
@@ -109,13 +115,25 @@ mod tests {
             parts.next().unwrap(),
             parts.next().unwrap(),
         );
-        let date = format!("Vigente desde el {d} de {} de {y}.", MONTHS[m - 1]);
+        let (es, en) = MONTHS[m - 1];
+        let dates = [
+            (
+                Lang::Es,
+                format!("Vigente desde el {d} de {es} de {y}."),
+                "vale el texto en español",
+            ),
+            (
+                Lang::En,
+                format!("In effect from {en} {d}, {y}."),
+                "the Spanish text prevails",
+            ),
+        ];
         for doc in [LegalDoc::Terms, LegalDoc::Privacy] {
-            assert!(
-                doc.text().contains(&date),
-                "{}: falta «{date}»",
-                doc.title()
-            );
+            for (lang, date, prevails) in &dates {
+                let text = doc.text_in(*lang);
+                assert!(text.contains(date), "{doc:?}: falta «{date}»");
+                assert!(text.contains(prevails), "{doc:?}: falta «{prevails}»");
+            }
         }
     }
 
@@ -131,7 +149,20 @@ mod tests {
             "no responden por el programa",
             "tercero beneficiario",
         ] {
-            assert!(LegalDoc::Terms.text().contains(part), "falta «{part}»");
+            let text = LegalDoc::Terms.text_in(Lang::Es);
+            assert!(text.contains(part), "falta «{part}»");
+        }
+        for part in [
+            "your own Client ID",
+            "derivative works",
+            "reverse engineer",
+            "merchantability",
+            "on behalf of Spotify",
+            "not responsible for the program",
+            "third-party beneficiary",
+        ] {
+            let text = LegalDoc::Terms.text_in(Lang::En);
+            assert!(text.contains(part), "falta «{part}»");
         }
         for part in [
             "## Qué datos usa",
@@ -140,22 +171,57 @@ mod tests {
             "## Cómo desconectar tu cuenta y borrar tus datos",
             "gumcraftlabs@gmail.com",
         ] {
-            assert!(LegalDoc::Privacy.text().contains(part), "falta «{part}»");
+            let text = LegalDoc::Privacy.text_in(Lang::Es);
+            assert!(text.contains(part), "falta «{part}»");
+        }
+        for part in [
+            "## What data it uses",
+            "## Who it's shared with",
+            "## Cookies",
+            "## How to disconnect your account and delete your data",
+            "gumcraftlabs@gmail.com",
+        ] {
+            let text = LegalDoc::Privacy.text_in(Lang::En);
+            assert!(text.contains(part), "falta «{part}»");
+        }
+    }
+
+    /// Las dos versiones tienen las mismas secciones y los mismos puntos.
+    #[test]
+    fn both_languages_have_the_same_shape() {
+        let shape = |doc: LegalDoc, lang| -> Vec<&str> {
+            doc.text_in(lang)
+                .lines()
+                .map(|l| match l {
+                    "" => "",
+                    l if l.starts_with("## ") => "sección",
+                    l if l.starts_with("- ") => "punto",
+                    _ => "texto",
+                })
+                .collect()
+        };
+        for doc in [LegalDoc::Terms, LegalDoc::Privacy] {
+            assert_eq!(shape(doc, Lang::Es), shape(doc, Lang::En), "{doc:?}");
         }
     }
 
     #[test]
     fn covers_jack45_and_what_it_ships() {
-        let text = text();
-        for part in [
-            "MIT License",
-            "Apache License",
-            "Nombre y logo de Jack45",
-            "SIL OPEN FONT LICENSE",
-            "Mozilla Public License",
-            "mingw-w64",
+        for (lang, brand) in [
+            (Lang::Es, "Nombre y logo de Jack45"),
+            (Lang::En, "Jack45 name and logo"),
         ] {
-            assert!(text.contains(part), "falta «{part}»");
+            let text = text(lang);
+            for part in [
+                "MIT License",
+                "Apache License",
+                brand,
+                "SIL OPEN FONT LICENSE",
+                "Mozilla Public License",
+                "mingw-w64",
+            ] {
+                assert!(text.contains(part), "falta «{part}»");
+            }
         }
     }
 

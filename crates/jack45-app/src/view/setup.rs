@@ -43,7 +43,7 @@ pub fn setup(app: &App) -> Element<'_, Message> {
     let step = s
         .step
         .number()
-        .map(|(n, total)| format!("Paso {n} de {total}"));
+        .map(|(n, total)| (copy::t().setup.step)(&n, &total));
     layout(app, step, page)
 }
 
@@ -81,7 +81,7 @@ pub(super) fn layout<'a>(
 
     let mut nav = row![].spacing(space::S).align_y(Alignment::Center);
     if let Some(msg) = page.back {
-        nav = nav.push(secondary_button("Atrás", Some(msg)));
+        nav = nav.push(secondary_button(copy::t().setup.back, Some(msg)));
     } else if let Some(s) = page.secondary {
         nav = nav.push(s);
     }
@@ -142,30 +142,20 @@ pub(super) fn boxed<'a>(content: impl Into<Element<'a, Message>>) -> Element<'a,
 }
 
 fn welcome<'a>() -> Page<'a> {
-    let steps = [
-        "Crea tu app de Spotify.",
-        "Pega su Client ID.",
-        "Conecta tu cuenta.",
-        "Elige dónde suena la música.",
-        "Crea el acceso directo.",
-    ];
     let mut list = column![].spacing(space::XS);
-    for (i, s) in steps.into_iter().enumerate() {
+    for (i, s) in copy::t().setup.welcome_steps.into_iter().enumerate() {
         list = list.push(item(i + 1, para(s)));
     }
     Page {
-        title: "Hola. Dejemos Jack45 listo.",
+        title: copy::t().setup.welcome,
         body: column![
-            para(
-                "Son cinco pasos y toman unos minutos. Al final tendrás Jack45 en tu \
-                 Escritorio, con tu cuenta conectada."
-            ),
+            para(copy::t().setup.welcome_body),
             list,
-            caption("Para reproducir necesitas Spotify Premium."),
+            caption(copy::t().common.needs_premium),
         ]
         .spacing(space::L)
         .into(),
-        primary: next("Empezar"),
+        primary: next(copy::t().setup.start),
         back: None,
         secondary: None,
     }
@@ -174,26 +164,29 @@ fn welcome<'a>() -> Page<'a> {
 fn spotify_app(app: &App) -> Page<'_> {
     let uri = redirect_uri(app.cfg.spotify.callback_port);
     Page {
-        title: "Crea tu app de Spotify",
+        title: copy::t().setup.app,
         body: column![
-            para("Jack45 se conecta con una app de Spotify que creas tú. Es gratis y se hace una sola vez."),
+            para(copy::t().setup.app_body),
             item(
                 1,
                 column![
-                    para("Abre el panel de Spotify for Developers e inicia sesión."),
-                    link("Abrir el panel", DASHBOARD),
+                    para(copy::t().setup.app_open),
+                    link(copy::t().setup.app_open_link, DASHBOARD),
                 ]
                 .spacing(space::XS)
                 .into()
             ),
-            item(2, para("Crea una app Personal.")),
+            item(2, para(copy::t().setup.app_create)),
             item(
                 3,
                 column![
-                    para("En tu app, agrega esta Redirect URI:"),
+                    para(copy::t().setup.app_redirect),
                     row![
                         value_box(uri),
-                        secondary_button("Copiar", Some(Message::Setup(SetupMsg::CopyRedirect))),
+                        secondary_button(
+                            copy::t().setup.app_copy,
+                            Some(Message::Setup(SetupMsg::CopyRedirect))
+                        ),
                     ]
                     .spacing(space::S)
                     .align_y(Alignment::Center),
@@ -201,12 +194,12 @@ fn spotify_app(app: &App) -> Page<'_> {
                 .spacing(space::S)
                 .into()
             ),
-            item(4, para("Guarda los cambios.")),
-            caption("Jack45 no usa Client Secret: no lo copies ni lo compartas."),
+            item(4, para(copy::t().setup.app_save)),
+            caption(copy::t().setup.app_no_secret),
         ]
         .spacing(space::L)
         .into(),
-        primary: next("Siguiente"),
+        primary: next(copy::t().setup.next),
         back: Some(BACK),
         secondary: None,
     }
@@ -215,10 +208,10 @@ fn spotify_app(app: &App) -> Page<'_> {
 fn client_id(app: &App) -> Page<'_> {
     let s = app.setup.as_ref();
     let mut body = column![
-        para("Está en la página de tu app, en el panel de Spotify for Developers."),
+        para(copy::t().setup.id_where),
         field_with(
             "Client ID",
-            "32 letras y números",
+            copy::t().setup.id_hint,
             &app.form.client_id,
             SettingField::ClientId,
             false,
@@ -227,14 +220,12 @@ fn client_id(app: &App) -> Page<'_> {
     ]
     .spacing(space::L);
     if s.is_some_and(|s| s.client_id_error) {
-        body = body.push(warning(
-            "Un Client ID tiene 32 letras y números. Revisa que esté completo.",
-        ));
+        body = body.push(warning(copy::t().setup.id_invalid));
     }
     Page {
-        title: "Pega tu Client ID",
+        title: copy::t().setup.id,
         body: body.into(),
-        primary: next("Siguiente"),
+        primary: next(copy::t().setup.next),
         back: Some(BACK),
         secondary: None,
     }
@@ -244,10 +235,10 @@ fn connect(app: &App) -> Page<'_> {
     let Some(s) = &app.setup else {
         return welcome();
     };
-    let title = "Conecta tu cuenta";
+    let title = copy::t().setup.connect;
     let reconnect = || {
         secondary_button(
-            "Conectar otra cuenta",
+            copy::t().setup.connect_other,
             Some(Message::Setup(SetupMsg::Reconnect)),
         )
     };
@@ -257,35 +248,34 @@ fn connect(app: &App) -> Page<'_> {
         return Page {
             title,
             body: column![
-                para(copy::SESSION_ONLY),
-                para("Podrás conectar tu cuenta al abrir Jack45. Sigue con el próximo paso."),
+                para(copy::t().common.session_only),
+                para(copy::t().setup.connect_later_body),
             ]
             .spacing(space::M)
             .into(),
-            primary: next("Siguiente"),
+            primary: next(copy::t().setup.next),
             back: Some(BACK),
             secondary: None,
         };
     }
     if s.connected || s.existing_session {
         let who = match &app.profile {
-            Some(p) if s.connected => format!(
-                "Conectado como {}.",
-                p.display_name.clone().unwrap_or_else(|| p.id.clone())
-            ),
-            _ if s.connected => "Cuenta conectada.".into(),
-            _ => "Ya hay una cuenta conectada en este equipo.".into(),
+            Some(p) if s.connected => {
+                (copy::t().common.connected_as)(p.display_name.as_ref().unwrap_or(&p.id))
+            }
+            _ if s.connected => copy::t().setup.connected.into(),
+            _ => copy::t().setup.connected_before.into(),
         };
         return Page {
             title,
             body: column![
                 para(who),
-                caption("Tu sesión quedó guardada en el llavero del sistema."),
+                caption(copy::t().setup.session_saved),
                 reconnect(),
             ]
             .spacing(space::M)
             .into(),
-            primary: next("Siguiente"),
+            primary: next(copy::t().setup.next),
             back: Some(BACK),
             secondary: None,
         };
@@ -296,15 +286,15 @@ fn connect(app: &App) -> Page<'_> {
                 Some(p) => loader(Some(p), 64.0),
                 None => Space::new().height(64).into(),
             },
-            para("Termina de conectar en tu navegador. Te esperamos aquí."),
+            para(copy::t().common.connecting),
         ]
         .spacing(space::L)
         .align_x(Alignment::Center);
         if !wait.url.is_empty() {
             body = body.push(
                 row![
-                    secondary_button("Copiar enlace", Some(Message::CopyLoginUrl)),
-                    secondary_button("Cancelar", Some(Message::CancelLogin)),
+                    secondary_button(copy::t().common.copy_link, Some(Message::CopyLoginUrl)),
+                    secondary_button(copy::t().common.cancel, Some(Message::CancelLogin)),
                 ]
                 .spacing(space::S),
             );
@@ -320,17 +310,17 @@ fn connect(app: &App) -> Page<'_> {
     Page {
         title,
         body: column![
-            para(
-                "Se abrirá tu navegador para que autorices a Jack45 en Spotify. \
-                 Jack45 nunca ve tu contraseña."
-            ),
+            para(copy::t().setup.connect_body),
             row![
-                play_button("Conectar con Spotify", Some(Message::Connect)),
-                secondary_button("Hacerlo después", Some(Message::Setup(SetupMsg::Next))),
+                play_button(copy::t().common.connect, Some(Message::Connect)),
+                secondary_button(
+                    copy::t().setup.connect_later,
+                    Some(Message::Setup(SetupMsg::Next))
+                ),
             ]
             .spacing(space::S)
             .align_y(Alignment::Center),
-            caption("Para reproducir necesitas Spotify Premium."),
+            caption(copy::t().common.needs_premium),
         ]
         .spacing(space::L)
         .into(),
@@ -344,12 +334,12 @@ fn playback(app: &App) -> Page<'_> {
     let engine = app.cfg.playback.engine;
     let choice = row![
         chip(
-            "En mis otros dispositivos",
+            copy::t().setup.remote,
             engine == EngineKind::Remote,
             Message::SetEngineKind(EngineKind::Remote)
         ),
         chip(
-            "En este equipo, con Soloist",
+            copy::t().setup.here,
             engine == EngineKind::Soloist,
             Message::SetEngineKind(EngineKind::Soloist)
         ),
@@ -359,19 +349,16 @@ fn playback(app: &App) -> Page<'_> {
 
     if engine == EngineKind::Remote {
         body = body
-            .push(para(
-                "Jack45 controlará lo que suena en tus otros dispositivos con Spotify, \
-                 como tu teléfono o un parlante.",
-            ))
-            .push(caption("Puedes cambiarlo después en Ajustes."));
+            .push(para(copy::t().setup.remote_body))
+            .push(caption(copy::t().setup.change_later));
     } else {
         let s = app.setup.as_ref();
         let mut binary = column![
-            para("Indica dónde quedó el programa."),
+            para(copy::t().setup.soloist_where),
             row![
                 container(field_with(
-                    "Programa de Soloist",
-                    "Ruta del ejecutable",
+                    copy::t().setup.soloist_program,
+                    copy::t().setup.soloist_path,
                     &app.form.soloist_binary,
                     SettingField::SoloistBinary,
                     false,
@@ -379,7 +366,7 @@ fn playback(app: &App) -> Page<'_> {
                 ))
                 .width(Length::Fill),
                 secondary_button(
-                    "Elegir archivo",
+                    copy::t().setup.soloist_pick,
                     Some(Message::Setup(SetupMsg::PickSoloist))
                 ),
             ]
@@ -388,28 +375,23 @@ fn playback(app: &App) -> Page<'_> {
         ]
         .spacing(space::S);
         if s.is_some_and(|s| s.soloist_missing) {
-            binary = binary.push(warning("No encuentro ese archivo. Revisa la ruta."));
+            binary = binary.push(warning(copy::t().setup.soloist_missing));
         }
 
         let key: Element<'_, Message> = if app.keyring_problem.is_some() {
             // Sin llavero, la key se perdería al cerrar el asistente.
-            para(
-                "Genera tu API key personal en la misma página. Guárdala en Ajustes al abrir Jack45.",
-            )
+            para(copy::t().setup.key_later)
         } else {
             api_key(app)
         };
 
         body = body
-            .push(para(
-                "Soloist es el reproductor de Spotify para apps personales. Jack45 no lo \
-                 incluye: lo descargas tú.",
-            ))
+            .push(para(copy::t().setup.soloist_body))
             .push(item(
                 1,
                 column![
-                    para("Descarga Soloist desde su página oficial."),
-                    link("Abrir la página de Soloist", SOLOIST_PAGE),
+                    para(copy::t().setup.soloist_download),
+                    link(copy::t().setup.soloist_link, SOLOIST_PAGE),
                 ]
                 .spacing(space::XS)
                 .into(),
@@ -419,7 +401,7 @@ fn playback(app: &App) -> Page<'_> {
             .push(item(
                 4,
                 field_with(
-                    "Nombre de este equipo en Spotify",
+                    copy::t().setup.device_name,
                     "Jack45",
                     &app.form.device_name,
                     SettingField::DeviceName,
@@ -427,15 +409,12 @@ fn playback(app: &App) -> Page<'_> {
                     None,
                 ),
             ))
-            .push(caption(
-                "Al abrir Jack45, elige este equipo en la lista de dispositivos de una app \
-                 oficial de Spotify en la misma red. Solo hace falta una vez.",
-            ));
+            .push(caption(copy::t().setup.pairing));
     }
     Page {
-        title: "¿Dónde suena la música?",
+        title: copy::t().setup.playback,
         body: body.into(),
-        primary: next("Siguiente"),
+        primary: next(copy::t().setup.next),
         back: Some(BACK),
         secondary: None,
     }
@@ -443,31 +422,31 @@ fn playback(app: &App) -> Page<'_> {
 
 fn api_key(app: &App) -> Element<'_, Message> {
     let mut key = column![
-        para("Genera tu API key personal en la misma página y guárdala aquí."),
+        para(copy::t().setup.key_body),
         row![
             container(field_with(
-                "API key",
-                "API key de Soloist",
+                copy::t().setup.key_label,
+                copy::t().setup.key_hint,
                 &app.form.api_key,
                 SettingField::ApiKey,
                 true,
                 Some(Message::SaveApiKey),
             ))
             .width(Length::Fill),
-            secondary_button("Guardar en el llavero", Some(Message::SaveApiKey)),
+            secondary_button(copy::t().common.save_key, Some(Message::SaveApiKey)),
         ]
         .spacing(space::S)
         .align_y(Alignment::End),
     ]
     .spacing(space::S);
     if app.has_api_key {
-        key = key.push(caption("La API key ya está en el llavero."));
+        key = key.push(caption(copy::t().setup.key_saved));
     }
     key.into()
 }
 
 fn shortcut(app: &App) -> Page<'_> {
-    let title = "Crea el acceso directo";
+    let title = copy::t().setup.shortcut;
     let Some(s) = &app.setup else {
         return welcome();
     };
@@ -476,32 +455,29 @@ fn shortcut(app: &App) -> Page<'_> {
         Err(e) => {
             return Page {
                 title,
-                body: column![
-                    para(e.as_str()),
-                    para("Tu configuración ya quedó guardada.")
-                ]
-                .spacing(space::M)
-                .into(),
-                primary: next("Terminar"),
+                body: column![para(e.as_str()), para(copy::t().setup.config_already_saved)]
+                    .spacing(space::M)
+                    .into(),
+                primary: next(copy::t().setup.finish),
                 back: Some(BACK),
                 secondary: None,
             };
         }
     };
     let menu_label = if cfg!(windows) {
-        "Agregar al menú Inicio"
+        copy::t().setup.shortcut_start_menu
     } else {
-        "Agregar al menú de aplicaciones"
+        copy::t().setup.shortcut_app_menu
     };
     let mut body = column![
-        para("Jack45 se instala solo para tu usuario. No necesitas permisos de administrador."),
-        caption(format!("Programa: {}", plan.exe.display())),
+        para(copy::t().setup.shortcut_body),
+        caption((copy::t().setup.done_program)(&plan.exe.display())),
     ]
     .spacing(space::M);
     if plan.desktop.is_some() {
         body = body.push(
             toggler(s.desktop)
-                .label("Acceso directo en el Escritorio")
+                .label(copy::t().setup.shortcut_desktop)
                 .on_toggle(|on| Message::Setup(SetupMsg::ToggleDesktop(on)))
                 .text_size(type_scale::BODY),
         );
@@ -517,7 +493,7 @@ fn shortcut(app: &App) -> Page<'_> {
     let installing = s.installing.is_some();
     if installing && let Some(p) = app.loader_pose() {
         body = body.push(
-            row![loader(Some(p), 32.0), caption("Un momento. Ya casi.")]
+            row![loader(Some(p), 32.0), caption(copy::t().setup.installing)]
                 .spacing(space::M)
                 .align_y(Alignment::Center),
         );
@@ -526,7 +502,7 @@ fn shortcut(app: &App) -> Page<'_> {
         title,
         body: body.into(),
         primary: Some(primary_button(
-            "Instalar",
+            copy::t().setup.install,
             (!installing).then_some(Message::Setup(SetupMsg::Install)),
         )),
         back: (!installing).then_some(BACK),
@@ -541,36 +517,36 @@ fn done(app: &App) -> Page<'_> {
     let mut body = column![].spacing(space::M);
     match &s.report {
         Some(r) => {
-            body = body.push(para("Jack45 quedó instalado."));
+            body = body.push(para(copy::t().setup.done_body));
             for path in &r.shortcuts {
-                body = body.push(caption(format!("Acceso directo: {}", path.display())));
+                body = body.push(caption((copy::t().setup.done_shortcut)(&path.display())));
             }
-            body = body.push(caption(format!("Programa: {}", r.exe.display())));
+            body = body.push(caption((copy::t().setup.done_program)(&r.exe.display())));
             if let Some(note) = r.note {
                 body = body.push(warning(note));
             }
         }
-        None => body = body.push(para("Tu configuración quedó guardada.")),
+        None => body = body.push(para(copy::t().setup.config_saved)),
     }
     if let Some(path) = app.config_file() {
-        body = body.push(caption(format!("Configuración: {}", path.display())));
+        body = body.push(caption((copy::t().setup.done_config)(&path.display())));
     }
     if app.keyring_problem.is_none() {
-        body = body.push(caption(
-            "Tu sesión y tu API key están en el llavero del sistema, no en el programa.",
-        ));
+        body = body.push(caption(copy::t().setup.done_keyring));
     }
     Page {
-        title: "Listo. Pon algo bueno.",
+        title: copy::t().setup.done,
         body: body.into(),
         secondary: Some(secondary_button(
-            "Cerrar",
+            copy::t().common.close,
             Some(Message::Setup(SetupMsg::Close)),
         )),
-        primary: s
-            .report
-            .as_ref()
-            .map(|_| primary_button("Abrir Jack45", Some(Message::Setup(SetupMsg::Launch)))),
+        primary: s.report.as_ref().map(|_| {
+            primary_button(
+                copy::t().setup.launch,
+                Some(Message::Setup(SetupMsg::Launch)),
+            )
+        }),
         back: None,
     }
 }

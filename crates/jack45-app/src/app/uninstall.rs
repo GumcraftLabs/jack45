@@ -9,13 +9,12 @@ use std::time::Duration;
 use iced::Task;
 use jack45_auth::store::{KEY_SOLOIST_API, KEY_SPOTIFY_REFRESH};
 use jack45_auth::{KeyringStore, SecretStore, StoreError};
+use jack45_ui::copy;
 
 use super::{App, Notice};
 use crate::config::Paths;
 use crate::install::{self, Plan, Removed};
 use crate::message::{Message, UninstallMsg};
-
-const KEYRING_FAILED: &str = "No pude borrar tu sesión del llavero. Bórrala en el administrador de contraseñas del sistema: aparece como «jack45».";
 
 #[derive(Debug)]
 pub struct UninstallState {
@@ -93,7 +92,7 @@ impl App {
             Err(e) => {
                 tracing::warn!("desinstalador: {e}");
                 self.notice = Some(Notice {
-                    text: "No pude abrir el desinstalador. Vuelve a intentarlo.".into(),
+                    text: copy::t().uninstall.open_failed.into(),
                     warning: true,
                     action: None,
                 });
@@ -106,7 +105,7 @@ impl App {
 async fn remove(plan: Plan, data: Option<Paths>, secrets: bool) -> Removed {
     let files = tokio::task::spawn_blocking(move || install::uninstall(&plan, data.as_ref())).await;
     let mut removed = files.unwrap_or_else(|e| Removed {
-        problems: vec![format!("La desinstalación se interrumpió: {e}.")],
+        problems: vec![(copy::t().uninstall.interrupted)(&e)],
         on_close: None,
     });
     if secrets {
@@ -114,7 +113,9 @@ async fn remove(plan: Plan, data: Option<Paths>, secrets: bool) -> Removed {
         // Un llavero bloqueado puede no responder nunca.
         let r = tokio::time::timeout(Duration::from_secs(10), keyring).await;
         if !matches!(r, Ok(Ok(Ok(())))) {
-            removed.problems.push(KEYRING_FAILED.into());
+            removed
+                .problems
+                .push(copy::t().uninstall.keyring_failed.into());
         }
     }
     removed

@@ -55,7 +55,6 @@ pub const SEARCH_INPUT: &str = "search-input";
 pub const LEGAL_SCROLL: &str = "legal-scroll";
 /// Pistas como máximo al reproducir una lista suelta (no un contexto).
 const MAX_PLAY_URIS: usize = 50;
-const DJ_RAN_OUT: &str = "Jack ya puso todo lo nuevo que encontró en tu música. Cuando termine este set, sigue lo que Spotify tenga en cola.";
 /// Tamaño mínimo de la ventana normal.
 pub const WINDOW_MIN: Size = Size::new(960.0, 600.0);
 /// Ventana del mini reproductor: cuadrada.
@@ -92,12 +91,30 @@ pub struct LoginWait {
     pub since: Instant,
 }
 
+/// Lo que falta para iniciar Soloist.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EngineNeeds {
+    Address,
+    Program,
+    ApiKey,
+}
+
+impl EngineNeeds {
+    pub fn text(self) -> &'static str {
+        let t = &copy::t().devices;
+        match self {
+            Self::Address => t.missing_ws,
+            Self::Program => t.missing_binary,
+            Self::ApiKey => t.missing_key,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub enum EngineState {
     /// Modo solo remoto.
     Off,
-    /// Falta configuración; el texto dice qué.
-    NotConfigured(&'static str),
+    NotConfigured(EngineNeeds),
     Starting(Instant),
     Running,
     Failed(PlaybackError),
@@ -292,9 +309,9 @@ impl App {
 
     pub fn title(&self) -> String {
         if self.setup.is_some() {
-            "Instalar Jack45".into()
+            copy::t().setup.window.into()
         } else if self.uninstall.is_some() {
-            "Desinstalar Jack45".into()
+            copy::t().uninstall.title.into()
         } else {
             "Jack45".into()
         }
@@ -341,7 +358,9 @@ impl App {
     /// Nombre del dispositivo que suena.
     pub fn device_label(&self) -> Option<String> {
         match self.route() {
-            Route::Local => Some(format!("{} (este equipo)", self.cfg.playback.device_name)),
+            Route::Local => Some((copy::t().player.this_device)(
+                &self.cfg.playback.device_name,
+            )),
             Route::Remote => self.remote.device.as_ref().map(|d| d.name.clone()),
         }
     }
@@ -674,9 +693,9 @@ impl App {
                 // La biblioteca cambió: se vuelve a leer al abrirla.
                 self.library.clear();
                 self.info(if save {
-                    "Guardado en tu biblioteca."
+                    copy::t().library.saved
                 } else {
-                    "Quitado de tu biblioteca."
+                    copy::t().library.removed
                 });
                 Task::none()
             }
@@ -928,9 +947,9 @@ impl App {
                     self.has_api_key = true;
                     let persistent = self.store.as_ref().is_some_and(|s| s.0.persistent());
                     self.info(if persistent {
-                        "Listo. La API key quedó en el llavero del sistema."
+                        copy::t().notices.key_in_keyring
                     } else {
-                        "Listo. La API key durará hasta que cierres Jack45."
+                        copy::t().notices.key_for_session
                     });
                     self.restart_engine()
                 }
@@ -948,6 +967,12 @@ impl App {
                     ThemeKind::Dark
                 };
                 jack45_ui::theme::set_mode(self.cfg.appearance.theme.mode());
+                self.save_config();
+                Task::none()
+            }
+            Message::SetLanguage(lang) => {
+                self.cfg.appearance.language = Some(lang.into());
+                copy::set_lang(lang);
                 self.save_config();
                 Task::none()
             }
@@ -976,7 +1001,7 @@ impl App {
                 if let Err(e) = r {
                     tracing::warn!("licencias: {e}");
                     self.notice = Some(Notice {
-                        text: "No pude abrir las licencias. También están en la página de Jack45 en GitHub.".into(),
+                        text: copy::t().notices.licenses_failed.into(),
                         warning: true,
                         action: None,
                     });
@@ -1045,7 +1070,7 @@ impl App {
                     // El set pasa a ser el actual cuando suena (`dj_follow`).
                     Some(at) => self.dj_play_at(at, Duration::ZERO),
                     None => {
-                        self.dj_say(DJ_RAN_OUT);
+                        self.dj_say(copy::t().dj.ran_out_notice);
                         Task::none()
                     }
                 }
@@ -1137,7 +1162,7 @@ impl App {
         if let Some(problem) = &b.keyring_problem {
             tracing::warn!("llavero no disponible: {problem}");
             self.notice = Some(Notice {
-                text: copy::SESSION_ONLY.into(),
+                text: copy::t().common.session_only.into(),
                 warning: true,
                 action: None,
             });
@@ -1233,9 +1258,13 @@ impl App {
             self.cfg.spotify.client_id.clone(),
             crate::dev::token_url(),
         );
+        let page = jack45_auth::CallbackPage {
+            done: copy::t().notices.login_done,
+            failed: copy::t().notices.login_failed,
+        };
         let (task, handle) = Task::perform(
             async move {
-                let tokens = pending.complete(&oauth, LOGIN_TIMEOUT).await?;
+                let tokens = pending.complete(&oauth, LOGIN_TIMEOUT, page).await?;
                 let session = Session::from_login(oauth, store.0, tokens).await?;
                 Ok(Arc::new(session))
             },
@@ -1340,18 +1369,16 @@ impl App {
         let mode = match pb.mode {
             SoloistModeKind::External => match pb.external_ws {
                 Some(addr) => Ok(SoloistMode::External(addr)),
-                None => Err("Falta la dirección del WebSocket de Soloist."),
+                None => Err(EngineNeeds::Address),
             },
             SoloistModeKind::Managed => {
                 let (Some(binary), Some(paths)) = (pb.soloist_binary.clone(), self.paths.as_ref())
                 else {
-                    self.engine_state =
-                        EngineState::NotConfigured("Falta la ruta de Spotify Soloist.");
+                    self.engine_state = EngineState::NotConfigured(EngineNeeds::Program);
                     return Task::none();
                 };
                 if !self.has_api_key {
-                    self.engine_state =
-                        EngineState::NotConfigured("Falta tu API key personal de Soloist.");
+                    self.engine_state = EngineState::NotConfigured(EngineNeeds::ApiKey);
                     return Task::none();
                 }
                 Ok(SoloistMode::Managed(SoloistLaunch {
@@ -1367,8 +1394,8 @@ impl App {
         };
         let mode = match mode {
             Ok(m) => m,
-            Err(why) => {
-                self.engine_state = EngineState::NotConfigured(why);
+            Err(needs) => {
+                self.engine_state = EngineState::NotConfigured(needs);
                 return Task::none();
             }
         };
@@ -1694,7 +1721,7 @@ impl App {
             tasks.push(self.dj_remember());
         }
         if change.ran_out {
-            self.dj_say(DJ_RAN_OUT);
+            self.dj_say(copy::t().dj.ran_out_notice);
         }
         // Volver a mandar la lista reanuda la música: en pausa no se hace.
         if let Some(at) = change.extend.filter(|_| self.is_playing()) {
@@ -2188,7 +2215,7 @@ impl App {
                 let t = self
                     .command(PlaybackCommand::AddToQueue(item.uri))
                     .chain(Task::done(Message::RefreshQueue));
-                self.info("Agregado a la cola.");
+                self.info(copy::t().menu.added_to_queue);
                 t
             }
             MenuAction::Save(save) => self.update(Message::ToggleSaved(item.uri, save)),
@@ -2204,7 +2231,7 @@ impl App {
             }
             MenuAction::AddTo(playlist) => {
                 close(self);
-                self.info("Agregado a la playlist.");
+                self.info(copy::t().menu.added_to_playlist);
                 self.with_api(
                     move |api| async move {
                         api.add_to_playlist(&playlist, &[item.uri], None)
@@ -2268,7 +2295,7 @@ impl App {
                 Ok(addr) if addr.ip().is_loopback() => pb.external_ws = Some(addr),
                 _ => {
                     self.notice = Some(Notice {
-                        text: "Usa una dirección local, como 127.0.0.1:puerto.".into(),
+                        text: copy::t().notices.local_address.into(),
                         warning: true,
                         action: None,
                     });
@@ -2277,7 +2304,7 @@ impl App {
             }
         }
         self.save_config();
-        self.info("Listo. Ajustes guardados.");
+        self.info(copy::t().notices.settings_saved);
         self.restart_engine()
     }
 
@@ -2366,13 +2393,16 @@ impl App {
         tracing::warn!("{e}");
         let action = match e {
             Error::DeviceUnavailable => {
-                Some(("Elegir dispositivo", Message::Navigate(Screen::Devices)))
+                Some((copy::t().devices.choose, Message::Navigate(Screen::Devices)))
             }
             Error::Playback(
                 PlaybackError::EngineNotConfigured
                 | PlaybackError::EngineStart(_)
                 | PlaybackError::EngineExpired,
-            ) => Some(("Ajustes", Message::Navigate(Screen::Settings))),
+            ) => Some((
+                copy::t().common.settings,
+                Message::Navigate(Screen::Settings),
+            )),
             _ => None,
         };
         self.notice = Some(Notice {

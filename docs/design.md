@@ -107,7 +107,7 @@ El logo va completo (ícono y nombre), con 70 px de ancho y 10 px libres alreded
 
 ## Voz
 
-Los textos de la app están en `jack45-ui/src/copy.rs`. Hablan poco y de tú, sin signos de exclamación ni códigos de error. Algunos ejemplos:
+Los textos de la app están en `jack45-ui/src/copy/`, un archivo por idioma (español e inglés). Hablan poco y de tú, sin signos de exclamación ni códigos de error. Algunos ejemplos:
 
 - **Bienvenida:** «Hola. Pon algo bueno.»
 - **Carga:** «Un momento. Ya suena.»
@@ -116,7 +116,9 @@ Los textos de la app están en `jack45-ui/src/copy.rs`. Hablan poco y de tú, si
 - **Lista vacía:** «Aún no hay nada. Busca una canción y empezamos.»
 - **Descriptor:** «Cliente de escritorio para Spotify». Aviso: «Jack45 es independiente y no está afiliado a Spotify.»
 
-Una prueba automática verifica que los mensajes de error no tengan exclamaciones, la palabra «Error» ni códigos HTTP.
+En inglés se mantiene la voz: «Hello. Put on something good.», «The connection dropped. Your queue is still here.» Se adapta, no se traduce palabra por palabra.
+
+Las pruebas verifican que ningún texto tenga exclamaciones, que en el archivo en inglés no quede español y que los mensajes de error no digan «Error» ni muestren códigos HTTP.
 
 ## Accesibilidad
 

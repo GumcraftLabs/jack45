@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-Estado al 2026-12-25. Los detalles de cada función están en `docs/feature-parity.md`.
+Estado al 2026-12-26. Los detalles de cada función están en `docs/feature-parity.md`.
 
 ## Fase 0: investigación y decisión
 
@@ -77,15 +77,16 @@ Pendiente.
 - Paquetes por plataforma sin Soloist incluido, con enlace a su página oficial.
   - Hecho: asistente de instalación para Windows (`Jack45-Setup.exe`) y Linux (`jack45-setup`), con `scripts/package.sh`. Instala para el usuario actual y crea los accesos directos con el ícono.
   - Instalado sobre la 0.3.0 en un Windows real el 2026-12-25.
-  - Hecho (0.4.0): desinstalador para Windows y Linux. Falta probarlo en un Windows real.
+  - Hecho (0.4.0): desinstalador para Windows y Linux. Las pruebas pasan en Windows; falta el recorrido completo a mano.
   - Falta: firmar el `.exe` y crear los accesos directos en macOS.
 - Reglas de Spotify.
   - Hecho (0.4.0): acuerdo de uso y política de privacidad, que se aceptan antes de conectar; carátulas sin recortar; vencimiento de la última cola de DJ Jack.
   - Riesgo asumido por Gumcraft Labs (2026-12-25): la política III.11 pide permiso escrito para las apps que replican la experiencia principal de Spotify, y Jack45 no lo tiene. Spotify puede limitar o cortar el acceso.
-- Pruebas automáticas en GitHub (`.github/workflows/pruebas.yml`) y guía para colaborar. Hecho (0.4.0); falta la primera ejecución en GitHub.
+- Pruebas automáticas en GitHub (`.github/workflows/pruebas.yml`) y guía para colaborar. Hecho (0.4.0): pasan en Linux y en Windows.
+- Idiomas. Hecho (0.5.0): la app, el acuerdo de uso, la política de privacidad y el README, en español y en inglés.
 - Licencias.
   - Hecho (2026-12-25): textos MIT y Apache-2.0, condiciones de la marca (`MARCA.md`) y avisos de terceros dentro del ejecutable. `scripts/avisos.py` los genera y rechaza licencias no admitidas; solo cubre lo que se distribuye en Linux y Windows.
-  - Falta: publicar en `GumcraftLabs/jack45` con historial y autoría nuevos.
+  - Hecho (2026-12-25): publicado en `GumcraftLabs/jack45`, con historial y autoría nuevos.
 - Hecho: tema claro y oscuro, «Me gusta» completo y en aleatorio, mini reproductor y DJ Jack, que guarda su última cola y la deja detrás de la nueva. En Windows, Soloist ya no abre una consola.
   - Falta: confirmar con una cuenta real que Spotify acepta el contexto de «Me gusta» y el `offset` sobre una lista de canciones. DJ Jack ya se probó con datos reales (2026-12-25).
 

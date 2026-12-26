@@ -52,8 +52,16 @@ scripts/avisos.py --check
 - Agrega una prueba para lo que cambies. Las pruebas no usan la red ni cuentas reales.
 - Si agregas o actualizas una biblioteca, corre `scripts/avisos.py` e incluye el archivo que genera.
 - Si cambias la interfaz, agrega una captura en tema claro y otra en oscuro.
-- Escribe los comentarios y los textos en español.
+- Escribe los comentarios en español. Los textos que ve la persona van en todos los idiomas, en `crates/jack45-ui/src/copy/`.
+- Si cambias el README, el acuerdo o la política, cambia también su versión en inglés (`.en.md`).
 - Explica en el pull request qué cambia y por qué.
+
+## Agregar un idioma
+
+1. Copia `crates/jack45-ui/src/copy/en.rs` con el código del idioma, por ejemplo `pt.rs`, y traduce los textos. Si falta alguno, no compila.
+2. Súmalo a `Lang`, en `copy/mod.rs`, y a `LanguageKind`, en `crates/jack45-app/src/config.rs`.
+3. Traduce el acuerdo de uso, la política de privacidad y las condiciones de la marca, y agrégalos en `crates/jack45-app/src/legal.rs`.
+4. Mantén la voz: frases cortas y cercanas, sin signos de exclamación. Adapta, no traduzcas palabra por palabra.
 
 ## Lo que no se acepta
 

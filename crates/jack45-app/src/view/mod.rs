@@ -49,7 +49,7 @@ fn booting(app: &App) -> Element<'_, Message> {
             column![
                 svg(icons::symbol()).width(96).height(96),
                 brand_title("Jack45", type_scale::TITLE),
-                caption(copy::TAGLINE),
+                caption(copy::t().common.tagline),
             ]
             .spacing(space::M)
             .align_x(Alignment::Center),

@@ -5,6 +5,7 @@ use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 
 use directories::ProjectDirs;
+use jack45_ui::copy::Lang;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
@@ -118,20 +119,60 @@ impl ThemeKind {
     }
 }
 
+/// Idioma de la interfaz, si la persona eligió uno.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum LanguageKind {
+    Es,
+    En,
+}
+
+impl From<LanguageKind> for Lang {
+    fn from(l: LanguageKind) -> Self {
+        match l {
+            LanguageKind::Es => Self::Es,
+            LanguageKind::En => Self::En,
+        }
+    }
+}
+
+impl From<Lang> for LanguageKind {
+    fn from(l: Lang) -> Self {
+        match l {
+            Lang::Es => Self::Es,
+            Lang::En => Self::En,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct AppearanceConfig {
     /// `dark` (el de la app) o `light`.
     pub theme: ThemeKind,
+    /// `es` o `en`. Si no está, se usa el del sistema.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<LanguageKind>,
     pub show_queue: bool,
     /// Además de la preferencia del sistema: deja el loader quieto.
     pub reduce_motion: bool,
+}
+
+impl AppearanceConfig {
+    /// El idioma elegido o, si no, el del sistema.
+    pub fn lang(&self) -> Lang {
+        self.language.map_or_else(
+            || Lang::from_tag(&sys_locale::get_locale().unwrap_or_default()),
+            Lang::from,
+        )
+    }
 }
 
 impl Default for AppearanceConfig {
     fn default() -> Self {
         Self {
             theme: ThemeKind::Dark,
+            language: None,
             show_queue: true,
             reduce_motion: false,
         }
@@ -251,6 +292,17 @@ mod tests {
         let text = toml::to_string_pretty(&partial).unwrap();
         let back: Config = toml::from_str(&text).unwrap();
         assert_eq!(back, partial);
+    }
+
+    #[test]
+    fn chosen_language_is_saved_and_wins_over_the_system() {
+        let mut c = Config::default();
+        assert!(!toml::to_string_pretty(&c).unwrap().contains("language"));
+        for lang in Lang::ALL {
+            c.appearance.language = Some(lang.into());
+            let back: Config = toml::from_str(&toml::to_string_pretty(&c).unwrap()).unwrap();
+            assert_eq!(back.appearance.lang(), lang);
+        }
     }
 
     #[test]

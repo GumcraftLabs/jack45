@@ -26,7 +26,7 @@ Jack45 es un cliente de escritorio nativo para Spotify, escrito en Rust con Iced
 - **Marca:**
   - Besley solo en títulos propios;
   - sin sombras, degradados ni emojis;
-  - textos con la voz de la marca, en `jack45-ui/src/copy.rs`.
+  - textos con la voz de la marca, en `jack45-ui/src/copy/` (`es.rs` y `en.rs`). Ningún texto visible se escribe en las vistas: va en todos los idiomas y se usa con `copy::t()`.
 
 ## Estructura
 
@@ -77,7 +77,7 @@ scripts/avisos.py            # regenera
 scripts/avisos.py --check    # solo comprueba
 ```
 
-El acuerdo de uso (`ACUERDO.md`) y la política de privacidad (`PRIVACIDAD.md`) también van dentro y hay que aceptarlos antes de conectar. Si cambia lo que dicen, o qué datos usa o guarda la app, actualiza los textos, su fecha y `legal::VERSION`: así Jack45 vuelve a pedirlos.
+El acuerdo de uso (`ACUERDO.md`) y la política de privacidad (`PRIVACIDAD.md`) también van dentro y hay que aceptarlos antes de conectar. Si cambia lo que dicen, o qué datos usa o guarda la app, actualiza los textos en los dos idiomas (`ACUERDO.en.md`, `PRIVACIDAD.en.md`), su fecha y `legal::VERSION`: así Jack45 vuelve a pedirlos.
 
 Para buscar restos de dibujo, con la app abierta en ese servidor: `scripts/restos.py` (ver `vendor/iced_tiny_skia/PARCHE.md`).
 
@@ -90,4 +90,4 @@ Para buscar restos de dibujo, con la app abierta en ese servidor: `scripts/resto
 - `unsafe_code = "forbid"`.
 - Los errores se propagan con `jack45_core::Error`. La interfaz los traduce con `copy::error_message`.
 - `update` nunca bloquea: red y disco van en `Task`, y el llavero y la decodificación en `spawn_blocking`.
-- Comentarios y textos en español.
+- Comentarios, registros y documentación en español.

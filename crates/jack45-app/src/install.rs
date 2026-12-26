@@ -17,6 +17,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use jack45_ui::copy;
+
 use crate::config::Paths;
 
 /// Dónde quedará cada cosa. Se calcula antes de instalar para mostrarlo.
@@ -66,7 +68,7 @@ impl Removed {
             && e.kind() != std::io::ErrorKind::NotFound
         {
             self.problems
-                .push(format!("No pude borrar {} ({e}).", path.display()));
+                .push((copy::t().install.delete)(&path.display(), &e));
         }
     }
 }
@@ -79,8 +81,7 @@ pub fn plan() -> Result<Plan, String> {
 /// Copia este ejecutable a `plan.exe` y crea los accesos directos pedidos.
 /// Bloqueante: llamarla con `spawn_blocking`.
 pub fn install(plan: &Plan, desktop: bool, menu: bool) -> Result<Report, String> {
-    let source = std::env::current_exe()
-        .map_err(|e| format!("no encuentro el ejecutable del asistente ({e})"))?;
+    let source = std::env::current_exe().map_err(|e| (copy::t().install.no_source)(&e))?;
     install_from(&source, plan, desktop, menu)
 }
 
@@ -166,7 +167,7 @@ pub fn launch(exe: &Path, args: &[&str]) -> Result<(), String> {
         .args(args)
         .spawn()
         .map(drop)
-        .map_err(|e| format!("no pude abrir {} ({e})", exe.display()))
+        .map_err(|e| (copy::t().install.open)(&exe.display(), &e))
 }
 
 fn copy_exe(source: &Path, target: &Path) -> Result<(), String> {
@@ -176,21 +177,21 @@ fn copy_exe(source: &Path, target: &Path) -> Result<(), String> {
     }
     let dir = target
         .parent()
-        .ok_or_else(|| format!("ruta de instalación inválida: {}", target.display()))?;
-    fs::create_dir_all(dir).map_err(|e| format!("no pude crear {} ({e})", dir.display()))?;
+        .ok_or_else(|| (copy::t().install.bad_path)(&target.display()))?;
+    fs::create_dir_all(dir).map_err(|e| (copy::t().install.create)(&dir.display(), &e))?;
     // Se copia a un archivo temporal y se renombra: así un programa abierto
     // en Linux no bloquea la copia, y nunca queda un ejecutable a medias.
     let tmp = target.with_extension("new");
-    fs::copy(source, &tmp).map_err(|e| format!("no pude copiar el programa ({e})"))?;
+    fs::copy(source, &tmp).map_err(|e| (copy::t().install.copy)(&e))?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(&tmp, fs::Permissions::from_mode(0o755))
-            .map_err(|e| format!("no pude marcar el programa como ejecutable ({e})"))?;
+            .map_err(|e| (copy::t().install.executable)(&e))?;
     }
     fs::rename(&tmp, target).map_err(|e| {
         let _ = fs::remove_file(&tmp);
-        format!("no pude reemplazar el programa; si Jack45 está abierto, ciérralo y vuelve a intentarlo ({e})")
+        (copy::t().install.replace)(&e)
     })
 }
 
@@ -212,10 +213,10 @@ pub fn delete_after_exit(exe: &Path) -> Result<(), String> {
         r#" & (if exist "%JACK45_EXE%" ("%SystemRoot%\System32\ping.exe" -n 6 127.0.0.1 & del /F /Q "%JACK45_EXE%"))"#,
         r#" & rmdir "%JACK45_DIR%"""#,
     );
-    let system = std::env::var_os("SystemRoot").ok_or("no encuentro la carpeta de Windows")?;
+    let system = std::env::var_os("SystemRoot").ok_or(copy::t().install.no_windows)?;
     let dir = exe
         .parent()
-        .ok_or_else(|| format!("ruta inválida: {}", exe.display()))?;
+        .ok_or_else(|| (copy::t().install.bad_path)(&exe.display()))?;
     std::process::Command::new(Path::new(&system).join("System32").join("cmd.exe"))
         .raw_arg(SCRIPT)
         .env("JACK45_EXE", exe)
@@ -227,7 +228,7 @@ pub fn delete_after_exit(exe: &Path) -> Result<(), String> {
         .stderr(Stdio::null())
         .spawn()
         .map(drop)
-        .map_err(|e| format!("no pude programar el borrado de {} ({e})", exe.display()))
+        .map_err(|e| (copy::t().install.delete_later)(&exe.display(), &e))
 }
 
 /// Fuera de Windows el programa se borra al desinstalar, aunque esté abierto.
@@ -243,10 +244,12 @@ mod platform {
 
     use directories::{BaseDirs, UserDirs};
 
+    use jack45_ui::copy;
+
     use super::{Plan, Report};
 
     pub fn plan() -> Result<Plan, String> {
-        let base = BaseDirs::new().ok_or("no encuentro tu carpeta personal")?;
+        let base = BaseDirs::new().ok_or(copy::t().install.no_home)?;
         let exe = base
             .executable_dir()
             .map(Path::to_path_buf)
@@ -266,7 +269,7 @@ mod platform {
 
     pub fn shortcuts(plan: &Plan, desktop: bool, menu: bool) -> Result<Report, String> {
         if let Some(icon) = &plan.icon {
-            let png = crate::icon::png(256).ok_or("no pude preparar el ícono")?;
+            let png = crate::icon::png(256).ok_or(copy::t().install.icon)?;
             write(icon, &png)?;
         }
         let entry = desktop_entry(&plan.exe, plan.icon.as_deref());
@@ -283,12 +286,10 @@ mod platform {
             write(path, entry.as_bytes())?;
             use std::os::unix::fs::PermissionsExt;
             fs::set_permissions(path, fs::Permissions::from_mode(0o755))
-                .map_err(|e| format!("no pude preparar el acceso directo ({e})"))?;
+                .map_err(|e| (copy::t().install.shortcut)(&e))?;
             // GNOME solo abre lanzadores del Escritorio marcados como confiables.
             if !trust(path) {
-                report.note = Some(
-                    "Si el Escritorio lo pide, haz clic derecho en Jack45 y elige «Permitir lanzar».",
-                );
+                report.note = Some(copy::t().install.allow_launching);
             }
             report.shortcuts.push(path.clone());
         }
@@ -302,10 +303,9 @@ mod platform {
 
     fn write(path: &Path, bytes: &[u8]) -> Result<(), String> {
         if let Some(dir) = path.parent() {
-            fs::create_dir_all(dir)
-                .map_err(|e| format!("no pude crear {} ({e})", dir.display()))?;
+            fs::create_dir_all(dir).map_err(|e| (copy::t().install.create)(&dir.display(), &e))?;
         }
-        fs::write(path, bytes).map_err(|e| format!("no pude escribir {} ({e})", path.display()))
+        fs::write(path, bytes).map_err(|e| (copy::t().install.write)(&path.display(), &e))
     }
 
     fn trust(path: &Path) -> bool {
@@ -319,15 +319,18 @@ mod platform {
             .is_ok_and(|s| s.success())
     }
 
-    /// Entrada de escritorio (Desktop Entry Specification 1.5).
+    /// Entrada de escritorio (Desktop Entry Specification 1.5). El sistema elige
+    /// el idioma: sin etiqueta va en inglés, como pide la especificación.
     pub fn desktop_entry(exe: &Path, icon: Option<&Path>) -> String {
         let mut s = String::from(
             "[Desktop Entry]\n\
              Type=Application\n\
              Version=1.5\n\
              Name=Jack45\n\
-             GenericName=Cliente de Spotify\n\
-             Comment=Cliente de escritorio para Spotify\n",
+             GenericName=Spotify client\n\
+             GenericName[es]=Cliente de Spotify\n\
+             Comment=Desktop client for Spotify\n\
+             Comment[es]=Cliente de escritorio para Spotify\n",
         );
         let exec = escape(&quote(&exe.to_string_lossy()));
         s.push_str(&format!("Exec={exec}\n"));
@@ -341,7 +344,7 @@ mod platform {
              Actions=desinstalar;\n",
         );
         s.push_str(&format!(
-            "\n[Desktop Action desinstalar]\nName=Desinstalar Jack45\nExec={exec} --uninstall\n"
+            "\n[Desktop Action desinstalar]\nName=Uninstall Jack45\nName[es]=Desinstalar Jack45\nExec={exec} --uninstall\n"
         ));
         s
     }
@@ -394,10 +397,12 @@ mod platform {
     use winreg::RegKey;
     use winreg::enums::HKEY_CURRENT_USER;
 
+    use jack45_ui::copy;
+
     use super::{Plan, Report};
 
     pub fn plan() -> Result<Plan, String> {
-        let base = BaseDirs::new().ok_or("no encuentro tu carpeta de usuario")?;
+        let base = BaseDirs::new().ok_or(copy::t().install.no_home)?;
         Ok(Plan {
             exe: base
                 .data_local_dir()
@@ -438,9 +443,9 @@ mod platform {
 
     pub fn unregister(plan: &Plan) -> Result<(), String> {
         match RegKey::predef(HKEY_CURRENT_USER).delete_subkey_all(&plan.registry) {
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!(
-                "No pude quitar Jack45 de «Aplicaciones instaladas» ({e})."
-            )),
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                Err((copy::t().install.unregister)(&e))
+            }
             _ => Ok(()),
         }
     }
@@ -457,23 +462,21 @@ mod platform {
             };
             if let Some(dir) = path.parent() {
                 fs::create_dir_all(dir)
-                    .map_err(|e| format!("no pude crear {} ({e})", dir.display()))?;
+                    .map_err(|e| (copy::t().install.create)(&dir.display(), &e))?;
             }
-            let mut link = mslnk::ShellLink::new(&plan.exe)
-                .map_err(|e| format!("no pude preparar el acceso directo ({e})"))?;
+            let mut link =
+                mslnk::ShellLink::new(&plan.exe).map_err(|e| (copy::t().install.shortcut)(&e))?;
             // El ícono es el que build.rs incrustó en el .exe.
             link.set_icon_location(Some(plan.exe.display().to_string()));
-            link.set_name(Some("Cliente de escritorio para Spotify".into()));
+            link.set_name(Some(copy::t().common.descriptor.into()));
             link.create_lnk(path)
-                .map_err(|e| format!("no pude crear {} ({e})", path.display()))?;
+                .map_err(|e| (copy::t().install.create)(&path.display(), &e))?;
             report.shortcuts.push(path.clone());
         }
         // Sin esto Jack45 igual funciona, y se desinstala desde Ajustes.
         if let Err(e) = register(plan) {
             tracing::warn!("no se pudo registrar el desinstalador: {e}");
-            report.note = Some(
-                "Jack45 no aparecerá en «Aplicaciones instaladas». Para quitarlo, usa Ajustes.",
-            );
+            report.note = Some(copy::t().install.not_registered);
         }
         Ok(report)
     }
@@ -494,14 +497,16 @@ mod platform {
 
 #[cfg(target_os = "macos")]
 mod platform {
+    use jack45_ui::copy;
+
     use super::{Plan, Report};
 
     pub fn plan() -> Result<Plan, String> {
-        Err("En macOS el asistente todavía no crea accesos directos.".into())
+        Err(copy::t().install.no_macos.into())
     }
 
     pub fn shortcuts(_: &Plan, _: bool, _: bool) -> Result<Report, String> {
-        Err("En macOS el asistente todavía no crea accesos directos.".into())
+        Err(copy::t().install.no_macos.into())
     }
 
     pub fn unregister(_: &Plan) -> Result<(), String> {

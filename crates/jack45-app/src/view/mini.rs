@@ -20,7 +20,7 @@ pub fn mini(app: &App) -> Element<'_, Message> {
     let item = app.playback().and_then(|s| s.item.as_ref());
     let expand = icon_button(
         Icon::Expand,
-        "Volver a la ventana completa",
+        copy::t().player.leave_mini,
         Some(Message::ToggleMini),
         false,
     );
@@ -51,7 +51,7 @@ fn spotify_link<'a>(i: &NowPlaying) -> Element<'a, Message> {
             .padding([0.0, space::S])
             .style(theme::ghost_button)
             .on_press(Message::OpenUrl(i.uri.open_url())),
-        container(caption(copy::OPEN_IN_SPOTIFY))
+        container(caption(copy::t().common.open_in_spotify))
             .padding([space::XS, space::S])
             .style(theme::panel),
         tooltip::Position::Bottom,
@@ -63,7 +63,7 @@ fn nothing<'a>() -> Element<'a, Message> {
     container(
         column![
             svg(icons::symbol()).width(72).height(72),
-            caption(copy::NOTHING_PLAYING),
+            caption(copy::t().player.nothing),
         ]
         .spacing(space::M)
         .align_x(Alignment::Center),
@@ -141,7 +141,7 @@ fn controls(app: &App) -> Element<'_, Message> {
     if caps.skip {
         controls = controls.push(icon_button(
             Icon::Previous,
-            "Anterior",
+            copy::t().player.previous,
             app.can_go_back()
                 .then_some(Message::Transport(PlaybackCommand::Previous)),
             false,
@@ -151,7 +151,7 @@ fn controls(app: &App) -> Element<'_, Message> {
     if caps.skip {
         controls = controls.push(icon_button(
             Icon::Next,
-            "Siguiente",
+            copy::t().player.next,
             actions
                 .skip_next
                 .then_some(Message::Transport(PlaybackCommand::Next)),

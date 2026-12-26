@@ -74,6 +74,7 @@ Prioridades: P0 es imprescindible para un cliente usable y P3 es deseable.
 | Descargas sin conexión | — | — | Prohibido (política de caché y DRM) | — | — | Descartado |
 | Audiolibros | P3 | Endpoints de audiobooks | Viable | — | — | Pendiente |
 | Atajos de teclado | P0 | Local | Viable | — | — | Implementado |
+| Interfaz en español y en inglés | P2 | Local | Viable | — | Usa el idioma del sistema; se cambia en Ajustes | Implementado |
 | Menú contextual | P1 | Local | Viable | — | Hoja centrada (clic derecho o botón «Más acciones») | Implementado |
 | Lectores de pantalla | P1 | — | Iced 0.14 no tiene AccessKit | — | Ver ADR 0001 | No disponible |
 | Controles multimedia del sistema y teclas multimedia (también con Fn) | P2 | MPRIS por D-Bus (Linux), SMTC (Windows) | Viable | — | Sin lista de pistas ni volumen en MPRIS. macOS solo con la ventana al frente | Implementado; SMTC comprobado en Windows (2026-12-25) |

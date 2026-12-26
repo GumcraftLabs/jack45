@@ -15,7 +15,7 @@ use jack45_core::Error;
 use jack45_core::error::AuthError;
 use url::Url;
 
-pub use callback::CallbackServer;
+pub use callback::{CallbackPage, CallbackServer};
 pub use pkce::Pkce;
 pub use session::{Session, TokenSource};
 pub use store::{KeyringStore, SecretStore, SessionOnlyStore, StoreError};
@@ -66,9 +66,17 @@ impl PendingLogin {
     }
 
     /// Espera el callback, valida `state` e intercambia el código.
-    pub async fn complete(self, oauth: &OAuthClient, timeout: Duration) -> Result<TokenSet, Error> {
+    pub async fn complete(
+        self,
+        oauth: &OAuthClient,
+        timeout: Duration,
+        page: CallbackPage,
+    ) -> Result<TokenSet, Error> {
         let redirect_uri = self.server.redirect_uri().to_owned();
-        let code = self.server.wait_for_code(&self.state, timeout).await?;
+        let code = self
+            .server
+            .wait_for_code(&self.state, timeout, page)
+            .await?;
         oauth
             .exchange_code(&code, self.pkce.verifier(), &redirect_uri)
             .await

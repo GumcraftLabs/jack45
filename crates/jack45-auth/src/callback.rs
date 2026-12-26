@@ -13,8 +13,12 @@ use url::Url;
 pub const CALLBACK_PATH: &str = "/callback";
 const MAX_REQUEST: usize = 8 * 1024;
 
-const PAGE_OK: &str = "Listo. Ya puedes volver a Jack45.";
-const PAGE_ERR: &str = "No se pudo conectar. Vuelve a Jack45 e inténtalo otra vez.";
+/// Lo que se lee en el navegador al volver de Spotify, en el idioma de la app.
+#[derive(Debug, Clone, Copy)]
+pub struct CallbackPage {
+    pub done: &'static str,
+    pub failed: &'static str,
+}
 
 #[derive(Debug)]
 pub struct CallbackServer {
@@ -44,18 +48,23 @@ impl CallbackServer {
         self,
         expected_state: &str,
         timeout: Duration,
+        page: CallbackPage,
     ) -> Result<String, AuthError> {
-        tokio::time::timeout(timeout, self.accept_loop(expected_state))
+        tokio::time::timeout(timeout, self.accept_loop(expected_state, page))
             .await
             .map_err(|_| AuthError::TimedOut)?
     }
 
-    async fn accept_loop(self, expected_state: &str) -> Result<String, AuthError> {
+    async fn accept_loop(
+        self,
+        expected_state: &str,
+        page: CallbackPage,
+    ) -> Result<String, AuthError> {
         loop {
             let Ok((stream, _)) = self.listener.accept().await else {
                 continue;
             };
-            match handle(stream, expected_state).await {
+            match handle(stream, expected_state, page).await {
                 Handled::Ignored => continue,
                 Handled::Done(result) => return result,
             }
@@ -68,15 +77,15 @@ enum Handled {
     Done(Result<String, AuthError>),
 }
 
-async fn handle(mut stream: TcpStream, expected_state: &str) -> Handled {
+async fn handle(mut stream: TcpStream, expected_state: &str, page: CallbackPage) -> Handled {
     let Some(target) = read_request_target(&mut stream).await else {
         return Handled::Ignored;
     };
     let outcome = parse_callback(&target, expected_state);
     let (status, body) = match &outcome {
         None => ("404 Not Found", ""),
-        Some(Ok(_)) => ("200 OK", PAGE_OK),
-        Some(Err(_)) => ("400 Bad Request", PAGE_ERR),
+        Some(Ok(_)) => ("200 OK", page.done),
+        Some(Err(_)) => ("400 Bad Request", page.failed),
     };
     let response = format!(
         "HTTP/1.1 {status}\r\nContent-Type: text/plain; charset=utf-8\r\n\
@@ -167,6 +176,11 @@ mod tests {
         assert_eq!(parse_callback("/favicon.ico", "s1"), None);
     }
 
+    const PAGE: CallbackPage = CallbackPage {
+        done: "listo",
+        failed: "no",
+    };
+
     async fn get(port: u16, target: &str) -> String {
         let mut s = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
         s.write_all(format!("GET {target} HTTP/1.1\r\nHost: x\r\n\r\n").as_bytes())
@@ -186,20 +200,25 @@ mod tests {
             .trim_end_matches(CALLBACK_PATH)
             .parse()
             .unwrap();
-        let wait =
-            tokio::spawn(async move { server.wait_for_code("st", Duration::from_secs(5)).await });
+        let wait = tokio::spawn(async move {
+            server
+                .wait_for_code("st", Duration::from_secs(5), PAGE)
+                .await
+        });
         let noise = get(port, "/favicon.ico").await;
         assert!(noise.starts_with("HTTP/1.1 404"));
         let ok = get(port, "/callback?code=the-code&state=st").await;
         assert!(ok.starts_with("HTTP/1.1 200"));
-        assert!(ok.ends_with(PAGE_OK));
+        assert!(ok.ends_with("\r\n\r\nlisto"));
         assert_eq!(wait.await.unwrap(), Ok("the-code".into()));
     }
 
     #[tokio::test]
     async fn times_out_without_callback() {
         let server = CallbackServer::bind(0).await.unwrap();
-        let r = server.wait_for_code("st", Duration::from_millis(50)).await;
+        let r = server
+            .wait_for_code("st", Duration::from_millis(50), PAGE)
+            .await;
         assert_eq!(r, Err(AuthError::TimedOut));
     }
 }

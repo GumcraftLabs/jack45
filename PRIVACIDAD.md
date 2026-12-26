@@ -1,6 +1,6 @@
 # Política de privacidad de Jack45
 
-Vigente desde el 25 de diciembre de 2026.
+Vigente desde el 26 de diciembre de 2026.
 
 Esta política explica cómo Jack45 usa tus datos. La responsable es Gumcraft Labs. Lo que hace Spotify con ellos se rige por la política de Spotify.
 
@@ -54,6 +54,10 @@ Gumcraft Labs no puede ver, corregir ni borrar tus datos por ti, porque no los r
 ## Cambios
 
 Si esta política cambia, Jack45 te la mostrará y te pedirá aceptarla otra vez.
+
+## Idiomas
+
+Esta política está en español y en inglés. Si hay diferencias, vale el texto en español.
 
 ## Contacto
 

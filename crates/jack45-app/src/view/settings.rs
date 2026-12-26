@@ -4,9 +4,10 @@ use iced::widget::{
     Space, button, center, column, container, row, scrollable, svg, text, text_input, toggler,
 };
 use iced::{Alignment, Element, Length};
+use jack45_ui::copy::{self, Lang};
+use jack45_ui::icons;
 use jack45_ui::theme::{self, role, space, type_scale};
 use jack45_ui::widgets::{brand_title, caption, loader};
-use jack45_ui::{copy, icons};
 
 use super::parts::{card, disclaimer, play_button, secondary_button};
 use crate::app::{App, MAIN_SCROLL};
@@ -123,15 +124,15 @@ pub fn onboarding(app: &App) -> Element<'_, Message> {
                     Some(p) => loader(Some(p), 64.0),
                     None => Space::new().height(64).into(),
                 },
-                para("Termina de conectar en tu navegador. Te esperamos aquí."),
+                para(copy::t().common.connecting),
             ]
             .spacing(space::L)
             .align_x(Alignment::Center);
             if !wait.url.is_empty() {
                 col = col.push(
                     row![
-                        secondary_button("Copiar enlace", Some(Message::CopyLoginUrl)),
-                        secondary_button("Cancelar", Some(Message::CancelLogin)),
+                        secondary_button(copy::t().common.copy_link, Some(Message::CopyLoginUrl)),
+                        secondary_button(copy::t().common.cancel, Some(Message::CancelLogin)),
                     ]
                     .spacing(space::S),
                 );
@@ -139,23 +140,26 @@ pub fn onboarding(app: &App) -> Element<'_, Message> {
             col.into()
         }
         None => column![
-            para("Para empezar, conecta Jack45 con tu cuenta de Spotify. Solo hace falta una vez."),
+            para(copy::t().settings.first_time),
             column![
-                caption("1. Crea una app en el panel de Spotify for Developers."),
-                caption(format!("2. Agrega esta Redirect URI: {redirect}")),
-                caption("3. Pega aquí el Client ID de tu app. No se usa Client Secret."),
+                caption(copy::t().settings.first_app),
+                caption((copy::t().settings.first_redirect)(&redirect)),
+                caption(copy::t().settings.first_id),
             ]
             .spacing(space::XS),
-            link("Abrir el panel de Spotify for Developers", DASHBOARD),
+            link(copy::t().settings.first_link, DASHBOARD),
             field(
                 "Client ID",
-                "Client ID de tu app de Spotify",
+                copy::t().settings.client_id_hint,
                 &app.form.client_id,
                 SettingField::ClientId,
                 false
             ),
-            row![play_button("Conectar con Spotify", Some(Message::Connect)),],
-            caption("Para reproducir necesitas Spotify Premium."),
+            row![play_button(
+                copy::t().common.connect,
+                Some(Message::Connect)
+            ),],
+            caption(copy::t().common.needs_premium),
         ]
         .spacing(space::L)
         .into(),
@@ -175,10 +179,10 @@ pub fn onboarding(app: &App) -> Element<'_, Message> {
         column![
             svg(icons::symbol()).width(96).height(96),
             brand_title("Jack45", type_scale::DISPLAY),
-            text(copy::TAGLINE)
+            text(copy::t().common.tagline)
                 .size(type_scale::SUBTITLE)
                 .color(role::text_soft()),
-            caption(copy::DESCRIPTOR),
+            caption(copy::t().common.descriptor),
             Space::new().height(space::L),
             notice,
             container(body)
@@ -205,29 +209,29 @@ pub fn settings(app: &App) -> Element<'_, Message> {
             .as_ref()
             .map(|p| p.display_name.clone().unwrap_or_else(|| p.id.clone()))
             .unwrap_or_default();
-        let mut col = column![para(format!("Conectado como {who}."))].spacing(space::M);
+        let mut col = column![para((copy::t().common.connected_as)(&who))].spacing(space::M);
         if app.keyring_problem.is_some() {
-            col = col.push(para(copy::SESSION_ONLY));
+            col = col.push(para(copy::t().common.session_only));
         }
-        col = col.push(secondary_button("Cerrar sesión", Some(Message::SignOut)));
-        col = col.push(caption(
-            "Al cerrar sesión se borran de este equipo tu sesión, la caché de audio y la última cola de DJ Jack. \
-             El permiso de Jack45 se quita en el sitio de Spotify, en la página de aplicaciones de tu cuenta.",
+        col = col.push(secondary_button(
+            copy::t().settings.sign_out,
+            Some(Message::SignOut),
         ));
-        col = col.push(link("Cómo quitar el permiso", REVOKE_HELP));
-        block("Cuenta", col.into())
+        col = col.push(caption(copy::t().settings.sign_out_note));
+        col = col.push(link(copy::t().settings.revoke, REVOKE_HELP));
+        block(copy::t().settings.account, col.into())
     };
 
     let playback = {
         let mut col = column![
             row![
                 chip(
-                    "En este equipo",
+                    copy::t().settings.here,
                     pb.engine == EngineKind::Soloist,
                     Message::SetEngineKind(EngineKind::Soloist)
                 ),
                 chip(
-                    "Solo control remoto",
+                    copy::t().settings.remote,
                     pb.engine == EngineKind::Remote,
                     Message::SetEngineKind(EngineKind::Remote)
                 ),
@@ -236,19 +240,19 @@ pub fn settings(app: &App) -> Element<'_, Message> {
         ]
         .spacing(space::L);
         if pb.engine == EngineKind::Remote {
-            col = col.push(para(copy::REMOTE_ONLY));
+            col = col.push(para(copy::t().settings.remote_body));
         } else {
-            col = col.push(para(copy::ENGINE_SETUP));
-            col = col.push(link("Página oficial de Spotify Soloist", SOLOIST_PAGE));
+            col = col.push(para(copy::t().settings.soloist_body));
+            col = col.push(link(copy::t().settings.soloist_page, SOLOIST_PAGE));
             col = col.push(
                 row![
                     chip(
-                        "Jack45 lo inicia",
+                        copy::t().settings.managed,
                         pb.mode == SoloistModeKind::Managed,
                         Message::SetSoloistMode(SoloistModeKind::Managed)
                     ),
                     chip(
-                        "Ya está abierto",
+                        copy::t().settings.external,
                         pb.mode == SoloistModeKind::External,
                         Message::SetSoloistMode(SoloistModeKind::External)
                     ),
@@ -258,14 +262,14 @@ pub fn settings(app: &App) -> Element<'_, Message> {
             match pb.mode {
                 SoloistModeKind::Managed => {
                     col = col.push(field(
-                        "Ejecutable de Soloist",
-                        "/ruta/a/soloist",
+                        copy::t().settings.binary,
+                        copy::t().settings.binary_hint,
                         &app.form.soloist_binary,
                         SettingField::SoloistBinary,
                         false,
                     ));
                     col = col.push(field(
-                        "Nombre del dispositivo",
+                        copy::t().settings.device_name,
                         "Jack45",
                         &app.form.device_name,
                         SettingField::DeviceName,
@@ -275,18 +279,18 @@ pub fn settings(app: &App) -> Element<'_, Message> {
                         row![
                             container(field(
                                 if app.has_api_key {
-                                    "API key de Soloist (guardada)"
+                                    copy::t().settings.key_saved
                                 } else {
-                                    "API key de Soloist"
+                                    copy::t().settings.key
                                 },
-                                "Pega tu API key personal",
+                                copy::t().settings.key_hint,
                                 &app.form.api_key,
                                 SettingField::ApiKey,
                                 true,
                             ))
                             .width(Length::Fill),
                             secondary_button(
-                                "Guardar en el llavero",
+                                copy::t().common.save_key,
                                 (!app.form.api_key.trim().is_empty())
                                     .then_some(Message::SaveApiKey)
                             ),
@@ -294,54 +298,54 @@ pub fn settings(app: &App) -> Element<'_, Message> {
                         .spacing(space::S)
                         .align_y(Alignment::End),
                     );
-                    col = col.push(caption(
-                        "La API key es personal: no la compartas. Soloist la recibe como \
-                         argumento del proceso, así que otros programas de tu usuario pueden verla.",
-                    ));
+                    col = col.push(caption(copy::t().settings.key_note));
                 }
                 SoloistModeKind::External => {
                     col = col.push(field(
-                        "Dirección del WebSocket",
-                        "127.0.0.1:puerto",
+                        copy::t().settings.ws,
+                        copy::t().settings.ws_hint,
                         &app.form.external_ws,
                         SettingField::ExternalWs,
                         false,
                     ));
-                    col = col.push(caption(
-                        "Inicia Soloist con --ws 127.0.0.1:puerto. Solo se aceptan direcciones locales.",
-                    ));
+                    col = col.push(caption(copy::t().settings.ws_note));
                 }
             }
-            col = col.push(caption(
-                "Cada versión de Soloist dura 90 días. Cuando caduque, descarga la nueva desde la misma página.",
-            ));
+            col = col.push(caption(copy::t().settings.soloist_expires));
             col = col.push(secondary_button(
-                "Guardar y reiniciar el reproductor",
+                copy::t().settings.save,
                 Some(Message::SaveEngineSettings),
             ));
         }
-        block("Reproducción", col.into())
+        block(copy::t().settings.playback, col.into())
     };
 
     let appearance = block(
-        "Apariencia",
+        copy::t().settings.appearance,
         column![
+            row![
+                text(copy::t().settings.language)
+                    .size(type_scale::BODY)
+                    .width(Length::Fill),
+                row(Lang::ALL.map(|l| chip(l.name(), copy::lang() == l, Message::SetLanguage(l))))
+                    .spacing(space::S),
+            ]
+            .align_y(Alignment::Center),
             toggler(app.cfg.appearance.theme == ThemeKind::Light)
-                .label("Tema claro")
+                .label(copy::t().settings.light_theme)
                 .on_toggle(Message::SetLightTheme)
                 .text_size(type_scale::BODY),
             toggler(app.cfg.appearance.show_queue)
-                .label("Mostrar la cola")
+                .label(copy::t().settings.show_queue)
                 .on_toggle(Message::SetShowQueue)
                 .text_size(type_scale::BODY),
             toggler(app.cfg.appearance.reduce_motion)
-                .label("Reducir movimiento")
+                .label(copy::t().settings.reduce_motion)
                 .on_toggle(Message::SetReduceMotion)
                 .text_size(type_scale::BODY),
-            caption(format!(
-                "Carátulas en memoria: {:.1} de {} MB. No se guardan en disco.",
-                app.images.used_bytes() as f64 / (1024.0 * 1024.0),
-                app.cfg.cache.images_mb.max(8)
+            caption((copy::t().settings.covers)(
+                &format_args!("{:.1}", app.images.used_bytes() as f64 / (1024.0 * 1024.0)),
+                &app.cfg.cache.images_mb.max(8)
             )),
         ]
         .spacing(space::M)
@@ -349,45 +353,36 @@ pub fn settings(app: &App) -> Element<'_, Message> {
     );
 
     // Fuera de la ventana llegan por MPRIS (Linux) o SMTC (Windows).
-    const MEDIA_KEYS: &str = if cfg!(any(target_os = "linux", windows)) {
-        "Reproducir, pausar, siguiente y anterior, también con Fn y aunque Jack45 no esté al frente"
+    let media_keys = if cfg!(any(target_os = "linux", windows)) {
+        copy::t().settings.media_keys_anywhere
     } else {
-        "Reproducir, pausar, siguiente y anterior, con Jack45 al frente"
+        copy::t().settings.media_keys_focused
     };
     let shortcuts = block(
-        "Atajos de teclado",
+        copy::t().settings.shortcuts,
         column(
-            [
-                ("Espacio", "Reproducir o pausar"),
-                ("Ctrl + →  /  Ctrl + ←", "Siguiente o anterior"),
-                ("Alt + →  /  Alt + ←", "Adelantar o retroceder 10 s"),
-                ("Ctrl + ↑  /  Ctrl + ↓", "Subir o bajar el volumen"),
-                ("Ctrl + K", "Buscar"),
-                ("Ctrl + 1, 2, 3, 4", "Inicio, Buscar, Biblioteca, Sonando"),
-                ("Ctrl + J", "Mostrar u ocultar la cola"),
-                ("Ctrl + M", "Mini reproductor"),
-                ("Ctrl + ,", "Ajustes"),
-                ("Esc", "Cerrar el menú o volver"),
-                ("Teclas multimedia", MEDIA_KEYS),
-            ]
-            .into_iter()
-            .map(|(k, v)| {
-                row![
-                    text(k)
-                        .size(type_scale::LABEL)
-                        .font(theme::SYSTEM_SEMIBOLD)
-                        .width(220),
-                    para(v)
-                ]
-                .into()
-            }),
+            copy::t()
+                .settings
+                .shortcut_list
+                .into_iter()
+                .chain([(copy::t().settings.media_keys, media_keys)])
+                .map(|(k, v)| {
+                    row![
+                        text(k)
+                            .size(type_scale::LABEL)
+                            .font(theme::SYSTEM_SEMIBOLD)
+                            .width(220),
+                        para(v)
+                    ]
+                    .into()
+                }),
         )
         .spacing(space::S)
         .into(),
     );
 
     let about = block(
-        "Acerca de Jack45",
+        copy::t().settings.about,
         column![
             row![
                 svg(icons::symbol()).width(48).height(48),
@@ -395,27 +390,27 @@ pub fn settings(app: &App) -> Element<'_, Message> {
                     text(format!("Jack45 {}", env!("CARGO_PKG_VERSION")))
                         .size(type_scale::BODY)
                         .font(theme::SYSTEM_SEMIBOLD),
-                    caption(copy::DESCRIPTOR),
+                    caption(copy::t().common.descriptor),
                 ]
                 .spacing(2),
             ]
             .spacing(space::M)
             .align_y(Alignment::Center),
-            para(copy::TAGLINE),
-            para(copy::DISCLAIMER),
-            para("Sin telemetría: Jack45 solo habla con Spotify."),
-            para("Desarrollado 100 % con inteligencia artificial."),
-            caption(
-                "Código bajo licencia MIT o Apache-2.0. El nombre y el logo de Jack45 no se incluyen en ella. \
-                 Spotify Soloist es software de Spotify y no viene con Jack45."
-            ),
+            para(copy::t().common.tagline),
+            para(copy::t().common.disclaimer),
+            para(copy::t().settings.no_telemetry),
+            para(copy::t().settings.made_with_ai),
+            caption(copy::t().settings.license),
             row![
-                text_button("Acuerdo de uso", Message::Navigate(Screen::Legal(LegalDoc::Terms))),
                 text_button(
-                    "Política de privacidad",
+                    copy::t().legal.terms,
+                    Message::Navigate(Screen::Legal(LegalDoc::Terms))
+                ),
+                text_button(
+                    copy::t().legal.privacy,
                     Message::Navigate(Screen::Legal(LegalDoc::Privacy))
                 ),
-                text_button("Ver licencias", Message::OpenLicenses),
+                text_button(copy::t().settings.licenses, Message::OpenLicenses),
             ]
             .spacing(space::S),
         ]
@@ -424,7 +419,7 @@ pub fn settings(app: &App) -> Element<'_, Message> {
     );
 
     let mut blocks = column![
-        brand_title("Ajustes", type_scale::TITLE),
+        brand_title(copy::t().common.settings, type_scale::TITLE),
         account,
         playback,
         appearance,
@@ -433,11 +428,11 @@ pub fn settings(app: &App) -> Element<'_, Message> {
     ];
     if app.installed {
         blocks = blocks.push(block(
-            "Desinstalar",
+            copy::t().settings.uninstall,
             column![
-                para("Quita Jack45 de este equipo. Podrás elegir si borras también tus datos."),
+                para(copy::t().settings.uninstall_body),
                 secondary_button(
-                    "Desinstalar Jack45",
+                    copy::t().uninstall.title,
                     Some(Message::Uninstall(UninstallMsg::Open))
                 ),
             ]

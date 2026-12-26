@@ -196,7 +196,7 @@ pub fn loader<'a, M: 'a>(pose: Option<Pose>, px: f32) -> Element<'a, M> {
 /// Estado de carga: loader y frase de marca, centrados.
 pub fn loading_state<'a, M: 'a>(pose: Option<Pose>) -> Element<'a, M> {
     container(
-        column![loader(pose, 64.0), caption(crate::copy::LOADING)]
+        column![loader(pose, 64.0), caption(crate::copy::t().common.loading)]
             .spacing(space::M)
             .align_x(Alignment::Center),
     )
@@ -279,7 +279,7 @@ pub fn spotify_attribution<'a, M: Clone + 'a>(
     let link = button(
         row![
             icon(Icon::External, 16.0, role::text_soft()),
-            text(crate::copy::OPEN_IN_SPOTIFY).size(type_scale::CAPTION),
+            text(crate::copy::t().common.open_in_spotify).size(type_scale::CAPTION),
         ]
         .spacing(space::XS)
         .align_y(Alignment::Center),

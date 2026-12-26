@@ -19,6 +19,7 @@ use std::time::Instant;
 use iced::Task;
 use jack45_auth::Session;
 use jack45_spotify::SpotifyClient;
+use jack45_ui::copy;
 
 use super::{App, Notice};
 use crate::config::{EngineKind, SoloistModeKind};
@@ -93,7 +94,7 @@ impl App {
             SetupMsg::PickSoloist => Task::perform(
                 async {
                     rfd::AsyncFileDialog::new()
-                        .set_title("Elige el programa de Soloist")
+                        .set_title(copy::t().setup.soloist_pick_title)
                         .pick_file()
                         .await
                         .map(|f| f.path().to_path_buf())
@@ -133,7 +134,7 @@ impl App {
                             // cierra el asistente: se informa y se puede reintentar.
                             .map_err(|e| {
                                 tracing::warn!("la instalación se interrumpió: {e}");
-                                "se interrumpió; vuelve a intentarlo".to_string()
+                                copy::t().setup.interrupted.to_string()
                             })?
                     },
                     |r| Message::Setup(SetupMsg::Installed(r)),
@@ -146,7 +147,7 @@ impl App {
                         setup.report = Some(report);
                         setup.step = SetupStep::Done;
                     }
-                    Err(e) => self.warn(format!("No pude terminar la instalación: {e}.")),
+                    Err(e) => self.warn((copy::t().setup.failed)(&e)),
                 }
                 Task::none()
             }
@@ -157,7 +158,7 @@ impl App {
                 match install::launch(&exe, &[]) {
                     Ok(()) => self.update(Message::CloseRequested),
                     Err(e) => {
-                        self.warn(format!("No pude abrir Jack45: {e}."));
+                        self.warn((copy::t().setup.launch_failed)(&e));
                         Task::none()
                     }
                 }

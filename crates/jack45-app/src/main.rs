@@ -50,6 +50,8 @@ fn main() -> iced::Result {
         }
         None => Config::default(),
     };
+    // Antes de abrir la ventana, que ya necesita textos.
+    jack45_ui::copy::set_lang(cfg.appearance.lang());
     let http = match jack45_auth::http_client() {
         Ok(h) => h,
         Err(e) => {

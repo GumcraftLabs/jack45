@@ -54,30 +54,40 @@ fn nav_item<'a>(i: Icon, label: &'a str, target: Screen, selected: bool) -> Elem
 fn sidebar(app: &App) -> Element<'_, Message> {
     let s = &app.screen;
     let nav = column![
-        nav_item(Icon::Home, "Inicio", Screen::Home, *s == Screen::Home),
-        nav_item(Icon::Search, "Buscar", Screen::Search, *s == Screen::Search),
+        nav_item(
+            Icon::Home,
+            copy::t().library.home,
+            Screen::Home,
+            *s == Screen::Home
+        ),
+        nav_item(
+            Icon::Search,
+            copy::t().common.search,
+            Screen::Search,
+            *s == Screen::Search
+        ),
         nav_item(
             Icon::Library,
-            "Biblioteca",
+            copy::t().library.library,
             Screen::Library(LibraryTab::Playlists),
             matches!(s, Screen::Library(t) if *t != LibraryTab::Tracks)
         ),
         nav_item(
             Icon::Liked,
-            "Me gusta",
+            copy::t().library.liked,
             Screen::Library(LibraryTab::Tracks),
             *s == Screen::Library(LibraryTab::Tracks)
         ),
         nav_item(
             Icon::Play,
-            "Sonando",
+            copy::t().library.now_playing,
             Screen::NowPlaying,
             *s == Screen::NowPlaying
         ),
         nav_item(Icon::Disc, "DJ Jack", Screen::Dj, *s == Screen::Dj),
         nav_item(
             Icon::Device,
-            "Dispositivos",
+            copy::t().devices.title,
             Screen::Devices,
             *s == Screen::Devices
         ),
@@ -124,11 +134,11 @@ fn sidebar(app: &App) -> Element<'_, Message> {
                 fill_mode: rule::FillMode::Full,
                 snap: true,
             }),
-            container(caption("Tus playlists")).padding([0.0, space::M]),
+            container(caption(copy::t().library.your_playlists)).padding([0.0, space::M]),
             playlists,
             nav_item(
                 Icon::Settings,
-                "Ajustes",
+                copy::t().common.settings,
                 Screen::Settings,
                 *s == Screen::Settings
             ),
@@ -161,7 +171,7 @@ fn content(app: &App) -> Element<'_, Message> {
             );
         }
         bar = bar.push(
-            button(text("Cerrar").size(type_scale::LABEL))
+            button(text(copy::t().common.close).size(type_scale::LABEL))
                 .padding([space::S, space::M])
                 .style(notice_button(n.warning))
                 .on_press(Message::DismissNotice),
@@ -192,7 +202,12 @@ fn content(app: &App) -> Element<'_, Message> {
         app.screen,
         Screen::Album(_) | Screen::Playlist(_) | Screen::Artist(_) | Screen::Legal(_)
     ) {
-        icon_button(Icon::Back, "Volver", Some(Message::Back), false)
+        icon_button(
+            Icon::Back,
+            copy::t().library.go_back,
+            Some(Message::Back),
+            false,
+        )
     } else {
         Space::new().into()
     };
@@ -209,7 +224,7 @@ fn queue_panel(app: &App) -> Element<'_, Message> {
     let q = app.queue();
     let list: Element<'_, Message> = if q.upcoming.is_empty() {
         container(
-            text(copy::EMPTY_QUEUE)
+            text(copy::t().player.empty_queue)
                 .size(type_scale::BODY)
                 .color(role::text_soft()),
         )
@@ -218,9 +233,9 @@ fn queue_panel(app: &App) -> Element<'_, Message> {
     } else {
         scrollable(column(q.upcoming.iter().take(50).map(|e| {
             let source = match e.source {
-                QueueSource::Queue => "De tu cola",
+                QueueSource::Queue => copy::t().player.from_queue,
                 QueueSource::Context => "",
-                QueueSource::Autoplay => "Sugerida",
+                QueueSource::Autoplay => copy::t().player.suggested,
                 QueueSource::Unspecified => "",
             };
             let artists = e.item.artists.join(", ");
@@ -256,18 +271,18 @@ fn queue_panel(app: &App) -> Element<'_, Message> {
     };
     let caps = app.playback_caps();
     let note: Element<'_, Message> = if caps.queue_read && !caps.queue_reorder {
-        caption("Spotify no permite reordenar ni quitar elementos de la cola desde aquí.").into()
+        caption(copy::t().player.queue_note).into()
     } else {
         Space::new().into()
     };
     container(
         column![
             row![
-                brand_title("A continuación", type_scale::SUBTITLE),
+                brand_title(copy::t().player.up_next, type_scale::SUBTITLE),
                 Space::new().width(Length::Fill),
                 icon_button(
                     Icon::Close,
-                    "Ocultar la cola",
+                    copy::t().player.hide_queue,
                     Some(Message::SetShowQueue(false)),
                     false
                 ),
@@ -322,7 +337,7 @@ fn player_bar(app: &App) -> Element<'_, Message> {
         .style(theme::ghost_button)
         .on_press(Message::Navigate(Screen::NowPlaying))
         .into(),
-        None => container(caption(copy::NOTHING_PLAYING))
+        None => container(caption(copy::t().player.nothing))
             .center_y(Length::Fill)
             .into(),
     };
@@ -350,9 +365,16 @@ fn player_bar(app: &App) -> Element<'_, Message> {
     .on_press_maybe(can_toggle.then_some(Message::PlayPause));
     let play: Element<'_, Message> = iced::widget::tooltip(
         play,
-        container(text(if playing { "Pausar" } else { "Reproducir" }).size(type_scale::CAPTION))
-            .padding([space::XS, space::S])
-            .style(theme::panel),
+        container(
+            text(if playing {
+                copy::t().player.pause
+            } else {
+                copy::t().common.play
+            })
+            .size(type_scale::CAPTION),
+        )
+        .padding([space::XS, space::S])
+        .style(theme::panel),
         iced::widget::tooltip::Position::Top,
     )
     .into();
@@ -361,7 +383,7 @@ fn player_bar(app: &App) -> Element<'_, Message> {
     if caps.shuffle {
         controls = controls.push(icon_button(
             Icon::Shuffle,
-            "Aleatorio",
+            copy::t().common.shuffle,
             (item.is_some() && actions.shuffle).then_some(Message::ToggleShuffle),
             state.is_some_and(|s| s.shuffle),
         ));
@@ -369,7 +391,7 @@ fn player_bar(app: &App) -> Element<'_, Message> {
     if caps.skip {
         controls = controls.push(icon_button(
             Icon::Previous,
-            "Anterior",
+            copy::t().player.previous,
             (item.is_some() && app.can_go_back()).then_some(Message::Transport(
                 jack45_core::playback::PlaybackCommand::Previous,
             )),
@@ -380,7 +402,7 @@ fn player_bar(app: &App) -> Element<'_, Message> {
     if caps.skip {
         controls = controls.push(icon_button(
             Icon::Next,
-            "Siguiente",
+            copy::t().player.next,
             (item.is_some() && actions.skip_next).then_some(Message::Transport(
                 jack45_core::playback::PlaybackCommand::Next,
             )),
@@ -390,9 +412,9 @@ fn player_bar(app: &App) -> Element<'_, Message> {
     if caps.repeat {
         let mode = state.map(|s| s.repeat).unwrap_or_default();
         let (i, label) = match mode {
-            RepeatMode::Off => (Icon::Repeat, "Repetir"),
-            RepeatMode::Context => (Icon::Repeat, "Repetir todo"),
-            RepeatMode::Track => (Icon::RepeatOne, "Repetir esta canción"),
+            RepeatMode::Off => (Icon::Repeat, copy::t().player.repeat),
+            RepeatMode::Context => (Icon::Repeat, copy::t().player.repeat_all),
+            RepeatMode::Track => (Icon::RepeatOne, copy::t().player.repeat_one),
         };
         controls = controls.push(icon_button(
             i,
@@ -442,7 +464,7 @@ fn player_bar(app: &App) -> Element<'_, Message> {
                 icon(Icon::Device, 18.0, role::text_soft()),
                 line(
                     app.device_label()
-                        .unwrap_or_else(|| "Sin dispositivo".into()),
+                        .unwrap_or_else(|| copy::t().player.no_device.into()),
                     type_scale::CAPTION,
                     role::text_soft()
                 ),
@@ -460,13 +482,13 @@ fn player_bar(app: &App) -> Element<'_, Message> {
     let mut right = row![device].spacing(space::XS).align_y(Alignment::Center);
     right = right.push(icon_button(
         Icon::Mini,
-        "Mini reproductor",
+        copy::t().player.mini,
         Some(Message::ToggleMini),
         false,
     ));
     right = right.push(icon_button(
         Icon::Queue,
-        "Cola",
+        copy::t().player.queue,
         Some(Message::SetShowQueue(!app.cfg.appearance.show_queue)),
         app.cfg.appearance.show_queue,
     ));

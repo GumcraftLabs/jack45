@@ -18,6 +18,7 @@ use jack45_core::playback::{
 };
 use jack45_core::uri::SpotifyUri;
 use jack45_spotify::SearchType;
+use jack45_ui::copy::{self, Lang};
 use jack45_ui::widgets::ListViewport;
 
 use crate::config::{EngineKind, SoloistModeKind};
@@ -103,12 +104,12 @@ impl LibraryTab {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Playlists => "Playlists",
-            Self::Tracks => "Me gusta",
-            Self::Albums => "Álbumes",
-            Self::Artists => "Artistas",
-            Self::Shows => "Podcasts",
-            Self::Episodes => "Episodios",
+            Self::Playlists => copy::t().library.playlists,
+            Self::Tracks => copy::t().library.liked,
+            Self::Albums => copy::t().library.albums,
+            Self::Artists => copy::t().library.artists,
+            Self::Shows => copy::t().library.podcasts,
+            Self::Episodes => copy::t().library.episodes,
         }
     }
 }
@@ -423,6 +424,7 @@ pub enum Message {
     SetReduceMotion(bool),
     SetShowQueue(bool),
     SetLightTheme(bool),
+    SetLanguage(Lang),
     /// Entra o sale del mini reproductor.
     ToggleMini,
     /// Vuelve a pedir la cola remota (tras agregarle algo).

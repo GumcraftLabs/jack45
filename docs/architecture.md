@@ -40,9 +40,18 @@ No es un programa aparte: es el mismo binario `jack45`, que abre el asistente cu
 - **Licencias:** `legal.rs` lleva incrustadas las licencias de Jack45 y los avisos de terceros. El asistente deja una copia al instalar y Ajustes la abre con el editor de texto del sistema.
 - **Ícono:** `icon.rs` rasteriza `assets/brand/icono-app.svg` con resvg para la ventana y el PNG de Linux. En Windows, `build.rs` arma un `.ico` de 16 a 256 px y lo incrusta con `embed-resource`. Bajo 32 px usa los trazos de `simbolo-chico-noche.svg`, como pide la marca.
 
+## Idiomas
+
+Los textos viven en `jack45-ui/src/copy/`: `mod.rs` define `Texts`, una estructura con todos los textos, y cada idioma es un archivo que la llena (`es.rs`, `en.rs`). Si a uno le falta un texto, no compila. Las vistas los piden con `copy::t()` cada vez que se dibujan, así que el cambio de idioma se ve al instante.
+
+- **Cuál se usa:** el de `appearance.language` en `config.toml` y, si no está, el del sistema (`sys-locale`). Español si el sistema está en español; inglés en los demás casos. Se elige en Ajustes.
+- **Qué no se traduce:** los registros, siempre en español, y lo que viene de Spotify.
+- **Lanzador de Linux:** el `.desktop` lleva los dos idiomas y elige el sistema.
+- **Lo ya dicho:** un aviso abierto o la frase de DJ Jack que está en pantalla quedan en el idioma en que se crearon.
+
 ## Acuerdo de uso y política de privacidad
 
-`ACUERDO.md` y `PRIVACIDAD.md` van dentro del ejecutable (`legal.rs`) y los dibuja `view/legal.rs`, que entiende un Markdown mínimo: título, secciones, listas y párrafos de una línea.
+`ACUERDO.md` y `PRIVACIDAD.md`, y sus versiones en inglés (`.en.md`), van dentro del ejecutable (`legal.rs`) y los dibuja `view/legal.rs`, que entiende un Markdown mínimo: título, secciones, listas y párrafos de una línea.
 
 - **Cuándo se piden:** en el asistente, después de la bienvenida. Fuera de él, al arrancar (`Phase::Consent`), antes de restaurar la sesión o de conectar una cuenta. `connect` también lo exige.
 - **Qué se guarda:** `legal.accepted` en `config.toml`, con la versión aceptada (`legal::VERSION`). Si los textos cambian, se cambia la versión junto con su fecha y se piden otra vez. Una prueba comprueba que coincidan.
@@ -54,7 +63,7 @@ Es el mismo binario con `--uninstall` (`app/uninstall.rs` y `view/uninstall.rs`)
 - `install::uninstall` borra solo rutas conocidas: los accesos directos, el ícono, las licencias, la entrada del registro y el programa. Una carpeta se borra solo si quedó vacía y es de Jack45.
 - Con «Borrar también mi sesión y mi configuración» (activado de partida) borra además `config.toml`, la última cola de DJ Jack, las carpetas de Soloist que administra Jack45 y los dos secretos del llavero.
 - Un paso que falla no detiene a los demás: al final se dice qué quedó.
-- Windows no deja borrar un programa abierto. Al cerrar la ventana, un `cmd` sin consola espera 2 s y lo borra junto con su carpeta (`delete_after_exit`). Sin probar en un Windows real.
+- Windows no deja borrar un programa abierto. Al cerrar la ventana, un `cmd` sin consola espera 2 s y lo borra junto con su carpeta (`delete_after_exit`). Las pruebas lo comprueban en Windows, también con el programa abierto; falta el recorrido completo a mano.
 
 ## Hilos y tareas
 

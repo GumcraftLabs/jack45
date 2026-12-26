@@ -3,6 +3,7 @@
 
 use iced::widget::{checkbox, column, container, row, scrollable, text};
 use iced::{Element, Length};
+use jack45_ui::copy;
 use jack45_ui::theme::{self, role, space, type_scale};
 use jack45_ui::widgets::brand_title;
 
@@ -32,9 +33,9 @@ pub fn page(app: &App, setup: bool) -> Page<'_> {
             .style(theme::check)
     };
     Page {
-        title: "Antes de empezar",
+        title: copy::t().legal.title,
         body: column![
-            para("Para usar Jack45, lee y acepta estos dos textos."),
+            para(copy::t().legal.body),
             row![tab(LegalDoc::Terms), tab(LegalDoc::Privacy)].spacing(space::S),
             boxed(
                 scrollable(container(document(c.doc)).padding(iced::Padding {
@@ -45,22 +46,18 @@ pub fn page(app: &App, setup: bool) -> Page<'_> {
                 .height(260)
                 .style(theme::scroll)
             ),
-            check("Acepto el acuerdo de uso", LegalDoc::Terms, c.terms),
-            check(
-                "Acepto la política de privacidad",
-                LegalDoc::Privacy,
-                c.privacy
-            ),
+            check(copy::t().legal.accept_terms, LegalDoc::Terms, c.terms),
+            check(copy::t().legal.accept_privacy, LegalDoc::Privacy, c.privacy),
         ]
         .spacing(space::L)
         .into(),
         primary: Some(primary_button(
-            "Aceptar y seguir",
+            copy::t().legal.accept,
             c.complete().then_some(Message::AcceptLegal),
         )),
         back: setup.then_some(Message::Setup(SetupMsg::Back)),
         secondary: (!setup)
-            .then(|| secondary_button("Cerrar Jack45", Some(Message::CloseRequested))),
+            .then(|| secondary_button(copy::t().legal.close, Some(Message::CloseRequested))),
     }
 }
 
@@ -133,17 +130,21 @@ fn document(doc: LegalDoc) -> Element<'static, Message> {
 
 #[cfg(test)]
 mod tests {
+    use jack45_ui::copy::Lang;
+
     use super::*;
 
     /// Los textos usan solo lo que esta pantalla sabe mostrar.
     #[test]
     fn texts_use_only_the_supported_markdown() {
-        for doc in [LegalDoc::Terms, LegalDoc::Privacy] {
-            assert!(lines(doc.text()).count() > 20);
-            for l in lines(doc.text()) {
+        let docs = [LegalDoc::Terms, LegalDoc::Privacy];
+        for (doc, lang) in docs.iter().flat_map(|d| Lang::ALL.map(|l| (d, l))) {
+            let source = doc.text_in(lang);
+            assert!(lines(source).count() > 20);
+            for l in lines(source) {
                 let (Line::Section(s) | Line::Item(s) | Line::Text(s)) = l;
                 for mark in ["**", "](", "`", "|"] {
-                    assert!(!s.contains(mark), "{}: «{s}»", doc.title());
+                    assert!(!s.contains(mark), "{doc:?}: «{s}»");
                 }
                 assert!(!s.starts_with(['#', ' ', '>', '*']), "«{s}»");
             }

@@ -164,7 +164,7 @@ pub fn track_row<'a>(
     );
     let more = icon_button(
         Icon::More,
-        "Más acciones",
+        copy::t().menu.more,
         Some(Message::OpenMenu(Box::new(menu.clone()))),
         false,
     );
@@ -217,7 +217,7 @@ pub fn item_row<'a>(
                 main,
                 icon_button(
                     Icon::More,
-                    "Más acciones",
+                    copy::t().menu.more,
                     Some(Message::OpenMenu(Box::new(m.clone()))),
                     false
                 )
@@ -339,7 +339,7 @@ pub fn play_button<'a>(label: &'a str, msg: Option<Message>) -> Element<'a, Mess
 /// con su caja exacta, y la «J» inicial sobresale un píxel a la izquierda;
 /// al moverse dejaba restos. Un fondo propio hace que se repinte entero.
 pub fn disclaimer<'a>() -> Element<'a, Message> {
-    container(caption(copy::DISCLAIMER))
+    container(caption(copy::t().common.disclaimer))
         .width(Length::Fill)
         .center_x(Length::Fill)
         .style(theme::app_background)
@@ -414,11 +414,11 @@ pub fn menu_overlay<'a>(app: &'a App, menu: &'a MenuState) -> Element<'a, Messag
     let mut entries = column![].spacing(2);
 
     if let Some(picking) = &menu.picking {
-        entries = entries.push(caption("Elige una playlist"));
+        entries = entries.push(caption(copy::t().menu.pick_playlist));
         let list: Element<'a, Message> = match picking {
             Load::Loading(_) => small_loader(app),
             Load::Failed(e) => caption(copy::error_message(e)).into(),
-            Load::Ready(v) if v.is_empty() => caption("Aún no tienes playlists propias.").into(),
+            Load::Ready(v) if v.is_empty() => caption(copy::t().menu.no_playlists).into(),
             Load::Ready(v) => scrollable(
                 column(v.iter().map(|p| {
                     menu_entry(
@@ -435,12 +435,12 @@ pub fn menu_overlay<'a>(app: &'a App, menu: &'a MenuState) -> Element<'a, Messag
         entries = entries.push(container(list).max_height(320));
     } else {
         entries = entries.push(menu_entry(
-            "Reproducir",
+            copy::t().common.play,
             Some(Message::MenuAction(MenuAction::Play)),
         ));
         if caps.queue_add && kind == ItemKind::Track {
             entries = entries.push(menu_entry(
-                "Agregar a la cola",
+                copy::t().menu.add_to_queue,
                 Some(Message::MenuAction(MenuAction::AddToQueue)),
             ));
         }
@@ -448,13 +448,13 @@ pub fn menu_overlay<'a>(app: &'a App, menu: &'a MenuState) -> Element<'a, Messag
             match menu.saved {
                 Some(true) => {
                     entries = entries.push(menu_entry(
-                        "Quitar de tu biblioteca",
+                        copy::t().library.remove,
                         Some(Message::MenuAction(MenuAction::Save(false))),
                     ))
                 }
                 Some(false) => {
                     entries = entries.push(menu_entry(
-                        "Guardar en tu biblioteca",
+                        copy::t().library.save,
                         Some(Message::MenuAction(MenuAction::Save(true))),
                     ))
                 }
@@ -463,19 +463,19 @@ pub fn menu_overlay<'a>(app: &'a App, menu: &'a MenuState) -> Element<'a, Messag
         }
         if lib.modify_playlists && matches!(kind, ItemKind::Track | ItemKind::Episode) {
             entries = entries.push(menu_entry(
-                "Agregar a una playlist",
+                copy::t().menu.add_to_playlist,
                 Some(Message::MenuAction(MenuAction::PickPlaylist)),
             ));
         }
         if item.in_own_playlist.is_some() && lib.modify_playlists {
             entries = entries.push(menu_entry(
-                "Quitar de esta playlist",
+                copy::t().menu.remove_from_playlist,
                 Some(Message::MenuAction(MenuAction::RemoveFromPlaylist)),
             ));
         }
         if item.album.is_some() {
             entries = entries.push(menu_entry(
-                "Ir al álbum",
+                copy::t().menu.go_to_album,
                 Some(Message::MenuAction(MenuAction::GoAlbum)),
             ));
         }
@@ -486,11 +486,11 @@ pub fn menu_overlay<'a>(app: &'a App, menu: &'a MenuState) -> Element<'a, Messag
             ));
         }
         entries = entries.push(menu_entry(
-            copy::OPEN_IN_SPOTIFY,
+            copy::t().common.open_in_spotify,
             Some(Message::MenuAction(MenuAction::OpenInSpotify)),
         ));
         entries = entries.push(menu_entry(
-            "Copiar enlace",
+            copy::t().common.copy_link,
             Some(Message::MenuAction(MenuAction::CopyLink)),
         ));
     }
@@ -506,7 +506,12 @@ pub fn menu_overlay<'a>(app: &'a App, menu: &'a MenuState) -> Element<'a, Messag
         ]
         .spacing(2)
         .width(Length::Fill),
-        icon_button(Icon::Close, "Cerrar", Some(Message::CloseMenu), false),
+        icon_button(
+            Icon::Close,
+            copy::t().common.close,
+            Some(Message::CloseMenu),
+            false
+        ),
     ]
     .spacing(space::S)
     .align_y(Alignment::Center);

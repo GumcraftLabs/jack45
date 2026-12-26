@@ -2,6 +2,7 @@
 
 use iced::Element;
 use iced::widget::{column, toggler};
+use jack45_ui::copy;
 use jack45_ui::theme::{space, type_scale};
 use jack45_ui::widgets::caption;
 
@@ -18,7 +19,7 @@ pub fn uninstall(app: &App) -> Element<'_, Message> {
 fn page(app: &App) -> Page<'_> {
     let close = |label| secondary_button(label, Some(Message::CloseRequested));
     let mut out = Page {
-        title: "Desinstalar Jack45",
+        title: copy::t().uninstall.title,
         body: column![].into(),
         primary: None,
         back: None,
@@ -29,49 +30,49 @@ fn page(app: &App) -> Page<'_> {
     };
     if let Err(e) = &u.plan {
         out.body = para(e.as_str());
-        out.secondary = Some(close("Cerrar"));
+        out.secondary = Some(close(copy::t().common.close));
         return out;
     }
     if let Some(r) = &u.removed {
         out.title = if r.problems.is_empty() {
-            "Listo. Jack45 ya no está."
+            copy::t().uninstall.done
         } else {
-            "Casi listo"
+            copy::t().uninstall.almost
         };
         let mut body = column![].spacing(space::M);
         for p in &r.problems {
             body = body.push(warning(p.as_str()));
         }
         body = body.push(para(if u.data {
-            "Para quitarle también el permiso en Spotify, entra a tu cuenta en el sitio de Spotify y abre la página de aplicaciones."
+            copy::t().uninstall.revoke
         } else {
-            "Tu sesión y tu configuración siguen en este equipo, por si vuelves a instalarlo."
+            copy::t().uninstall.data_kept
         }));
         if r.on_close.is_some() {
-            body = body.push(caption("El programa se borra al cerrar esta ventana."));
+            body = body.push(caption(copy::t().uninstall.on_close));
         }
         out.body = body.into();
-        out.primary = Some(primary_button("Cerrar", Some(Message::CloseRequested)));
+        out.primary = Some(primary_button(
+            copy::t().common.close,
+            Some(Message::CloseRequested),
+        ));
         return out;
     }
     out.body = column![
-        para("Se borrarán el programa y sus accesos directos. Si Jack45 está abierto, ciérralo antes."),
+        para(copy::t().uninstall.body),
         toggler(u.data)
-            .label("Borrar también mi sesión y mi configuración")
+            .label(copy::t().uninstall.data)
             .on_toggle_maybe(
                 (!u.working).then_some(|on| Message::Uninstall(UninstallMsg::ToggleData(on)))
             )
             .text_size(type_scale::BODY),
-        caption(
-            "Incluye la API key, la última cola de DJ Jack y los datos que Soloist guarda para Jack45. \
-             El programa de Soloist que descargaste no se toca."
-        ),
+        caption(copy::t().uninstall.data_note),
     ]
     .spacing(space::L)
     .into();
-    out.secondary = (!u.working).then(|| close("Cancelar"));
+    out.secondary = (!u.working).then(|| close(copy::t().common.cancel));
     out.primary = Some(primary_button(
-        "Desinstalar",
+        copy::t().uninstall.action,
         (!u.working).then_some(Message::Uninstall(UninstallMsg::Start)),
     ));
     out
