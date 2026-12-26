@@ -1,0 +1,80 @@
+---
+// Marco común: cabecera, pie y metadatos. Cada página trae su contenido.
+import '@fontsource/arimo/latin-400.css';
+import '@fontsource/arimo/latin-600.css';
+import '@fontsource/besley/latin-500.css';
+import '../styles/global.css';
+import { copy, links, type Lang } from '../i18n/copy';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  /** Ruta de esta página bajo la base, en cada idioma. */
+  paths: Record<Lang, string>;
+}
+
+const { lang, title, paths } = Astro.props;
+const t = copy[lang];
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const asset = (path: string) => `${base}${path}`;
+const home = asset(t.home);
+const canonical = Astro.site ? new URL(asset(paths[lang]), Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={t.description} />
+    <meta name="theme-color" content="#F4F8F6" />
+    <link rel="icon" type="image/svg+xml" href={asset('icono-app.svg')} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="alternate" hreflang="es" href={asset(paths.es)} />
+    <link rel="alternate" hreflang="en" href={asset(paths.en)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">{lang === 'es' ? 'Ir al contenido' : 'Skip to content'}</a>
+
+    <header class="top wrap">
+      <a href={home} class="brand" aria-label="Jack45">
+        <img src={asset('logo-noche.svg')} alt="Jack45" width="132" height="40" />
+      </a>
+      <nav aria-label={lang === 'es' ? 'Principal' : 'Main'}>
+        <a href={`${home}#funciones`}>{t.nav.features}</a>
+        <a href={`${home}#cifras`}>{t.nav.numbers}</a>
+        <a href={`${home}#empezar`}>{t.nav.start}</a>
+        <a href={links.repo}>{t.nav.code}</a>
+        <a href={asset(paths[other])} hreflang={other} class="lang">{t.other.label}</a>
+      </nav>
+    </header>
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-inner">
+        <div>
+          <img src={asset('simbolo-chico-noche.svg')} alt="" width="28" height="28" />
+          <p>
+            {t.footer.by} <a href={links.gumcraft}>Gumcraft Labs</a>.
+          </p>
+        </div>
+        <nav aria-label={lang === 'es' ? 'Pie de página' : 'Footer'}>
+          <a href={links.repo}>GitHub</a>
+          <a href={links.mail}>{t.footer.contact}</a>
+          <a href={asset(t.policy.path)}>{t.policy.label}</a>
+          <a href={t.footer.agreementHref}>{t.footer.agreement}</a>
+          <a href={t.footer.privacyHref}>{t.footer.privacy}</a>
+        </nav>
+        <p class="small">{t.footer.disclaimer}</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -122,3 +122,23 @@ p { margin: 0; }
   .hero { padding-block: 48px 72px; }
   .block { padding-block: 64px; }
 }
+
+/* Política de firma de código */
+.policy { padding-block: 64px 96px; max-width: 720px; }
+.policy h1 { font-size: 44px; line-height: 48px; }
+.policy .lead { margin: 16px 0 8px; }
+.policy h2 { margin-top: 48px; }
+.policy p + p, .policy ul { margin-top: 12px; }
+.policy ul { padding-left: 20px; }
+.policy li + li { margin-top: 6px; }
+.notice { background: var(--bruma); border-radius: 12px; padding: 16px 20px; }
+.roles { margin: 16px 0; display: grid; gap: 0; }
+.roles div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--bruma); }
+.roles div:last-child { border-bottom: 1px solid var(--bruma); }
+.roles dt { font-weight: 600; }
+.roles dd { margin: 0; text-align: right; }
+@media (max-width: 640px) {
+  .policy h1 { font-size: 34px; line-height: 38px; }
+  .roles div { flex-direction: column; gap: 2px; }
+  .roles dd { text-align: left; }
+}

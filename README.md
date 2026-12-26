@@ -204,6 +204,18 @@ Jack45 no tiene telemetría, analítica ni rastreadores. Solo se conecta con Spo
 
 El detalle está en la [política de privacidad](PRIVACIDAD.md). Para usar el programa hay que aceptarla junto con el [acuerdo de uso](ACUERDO.md); ambos se pueden leer en Ajustes. Contacto: gumcraftlabs@gmail.com.
 
+## Política de firma de código (Code signing policy)
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+La postulación a SignPath Foundation está en curso; mientras tanto, los ejecutables no van firmados. Solo se firman los que GitHub Actions compila desde este repositorio, y cada firma se aprueba a mano.
+
+- Autores y revisores: [GumcraftLabs](https://github.com/GumcraftLabs).
+- Aprobación de cada firma: [GumcraftLabs](https://github.com/GumcraftLabs), dueño del repositorio.
+- Privacidad: ver [arriba](#privacidad) y la [política de privacidad](PRIVACIDAD.md).
+
+La política completa está en [gumcraftlabs.github.io/jack45/firma/](https://gumcraftlabs.github.io/jack45/firma/).
+
 ## Licencia
 
 El código de Jack45 se puede usar bajo la licencia [MIT](LICENSE-MIT) o la [Apache-2.0](LICENSE-APACHE), a elección. Salvo que digas lo contrario, lo que envíes para incluir en Jack45 queda bajo ambas, sin condiciones adicionales.

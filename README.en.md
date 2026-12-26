@@ -206,6 +206,18 @@ Jack45 has no telemetry, analytics or trackers. It only connects to Spotify (`ac
 
 The details are in the [privacy policy](PRIVACIDAD.en.md). To use the program you have to accept it together with the [terms of use](ACUERDO.en.md); you can read both in Settings. Contact: gumcraftlabs@gmail.com.
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+The application to SignPath Foundation is in progress; until then, executables are not signed. Only executables that GitHub Actions builds from this repository are signed, and every signature is approved by hand.
+
+- Committers and reviewers: [GumcraftLabs](https://github.com/GumcraftLabs).
+- Approvers: [GumcraftLabs](https://github.com/GumcraftLabs), the repository owner.
+- Privacy: see [above](#privacy) and the [privacy policy](PRIVACIDAD.en.md).
+
+The full policy is at [gumcraftlabs.github.io/jack45/en/code-signing/](https://gumcraftlabs.github.io/jack45/en/code-signing/).
+
 ## License
 
 You can use Jack45's code under the [MIT](LICENSE-MIT) or the [Apache-2.0](LICENSE-APACHE) license, at your option. Unless you state otherwise, anything you submit for inclusion in Jack45 is licensed under both, without any additional terms or conditions.

@@ -1,0 +1,53 @@
+---
+// Política de firma de código, como la pide SignPath Foundation (signpath.org/terms).
+import Base from './Base.astro';
+import { copy, links, type Lang } from '../i18n/copy';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+const p = t.policy;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<Base lang={lang} title={p.title} paths={{ es: copy.es.policy.path, en: copy.en.policy.path }}>
+  <article class="wrap policy">
+    <h1>{p.heading}</h1>
+    <p class="lead">{p.lead}</p>
+
+    <h2>{p.sponsorTitle}</h2>
+    <p>
+      Free code signing provided by <a href={links.signpath}>SignPath.io</a>, certificate by{' '}
+      <a href={links.signpathFoundation}>SignPath Foundation</a>.
+    </p>
+    <p class="notice">{p.pending}</p>
+
+    <h2>{p.whatTitle}</h2>
+    <ul>
+      {p.what.map((item) => <li>{item}</li>)}
+    </ul>
+
+    <h2>{p.rolesTitle}</h2>
+    <dl class="roles">
+      {p.roles.map(([role, who]) => (
+        <div>
+          <dt>{role}</dt>
+          <dd><a href={links.gumcraft}>{who}</a></dd>
+        </div>
+      ))}
+    </dl>
+    <p>{p.rolesNote}</p>
+
+    <h2>{p.privacyTitle}</h2>
+    <p>{p.privacy}</p>
+    <ul>
+      <li><a href={t.footer.privacyHref}>{p.privacyLinks}</a></li>
+      <li><a href={links.spotifyPrivacy}>{p.spotifyPrivacy}</a></li>
+    </ul>
+
+    <p class="meta"><a href={`${base}${t.home}`}>{p.back}</a></p>
+  </article>
+</Base>

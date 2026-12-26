@@ -13,6 +13,10 @@ export const links = {
   gumcraft: 'https://github.com/GumcraftLabs',
   mail: 'mailto:gumcraftlabs@gmail.com',
   soloist: 'https://developer.spotify.com/personal/documentation/soloist',
+  signpath: 'https://signpath.io',
+  signpathFoundation: 'https://signpath.org',
+  spotifyPrivacy: 'https://www.spotify.com/legal/privacy-policy/',
+  actions: `${repo}/actions`,
 };
 
 export const copy = {
@@ -22,6 +26,7 @@ export const copy = {
     description:
       'Jack45 es un cliente de escritorio nativo para Spotify, escrito en Rust. Sin navegador ni Electron.',
     other: { label: 'English', href: 'en/' },
+    home: '',
     nav: { features: 'Qué hace', numbers: 'Cifras', start: 'Empezar', code: 'Código' },
     hero: {
       title: 'Tu música, sin peso.',
@@ -75,6 +80,32 @@ export const copy = {
         ['Código abierto', 'Licencia MIT o Apache 2.0, a tu elección. Asistente para Windows y Linux; en macOS se compila desde el código.'],
       ],
     },
+    policy: {
+      path: 'firma/',
+      title: 'Política de firma de código · Jack45',
+      heading: 'Política de firma de código',
+      label: 'Política de firma (Code signing policy)',
+      lead: 'Code signing policy de Jack45: quién firma, qué se firma y qué datos salen de tu equipo.',
+      sponsorTitle: 'Quién firma',
+      pending: 'La postulación a SignPath Foundation está en curso. Mientras tanto, los ejecutables de Jack45 no van firmados.',
+      whatTitle: 'Qué se firma',
+      what: [
+        'Solo los ejecutables que GitHub Actions compila desde el código de GumcraftLabs/jack45.',
+        'Cada firma se aprueba a mano, una versión a la vez.',
+        'Nunca se firma software de otros proyectos.',
+      ],
+      rolesTitle: 'Roles',
+      roles: [
+        ['Autores y revisores', 'GumcraftLabs'],
+        ['Aprobación de cada firma', 'GumcraftLabs (dueño del repositorio)'],
+      ],
+      rolesNote: 'Todo cambio propuesto por otra persona se revisa antes de entrar. Las cuentas con acceso usan verificación en dos pasos en GitHub y en SignPath.',
+      privacyTitle: 'Privacidad',
+      privacy: 'Jack45 no envía información a otros sistemas en red, salvo cuando lo pide quien lo usa o lo instala. Para funcionar se conecta a Spotify, con tu autorización.',
+      privacyLinks: 'Política de privacidad de Jack45',
+      spotifyPrivacy: 'Política de privacidad de Spotify',
+      back: 'Volver al inicio',
+    },
     footer: {
       by: 'Jack45 es un proyecto de',
       contact: 'Contacto',
@@ -93,6 +124,7 @@ export const copy = {
     description:
       'Jack45 is a native desktop client for Spotify, written in Rust. No browser, no Electron.',
     other: { label: 'Español', href: '' },
+    home: 'en/',
     nav: { features: 'Features', numbers: 'Numbers', start: 'Get started', code: 'Code' },
     hero: {
       title: 'Your music, weightless.',
@@ -145,6 +177,32 @@ export const copy = {
         ['Made with AI', 'Claude, by Anthropic, wrote the code, tests and documentation with Claude Code. Gumcraft Labs decided what to build and tested it.'],
         ['Open source', 'MIT or Apache 2.0 license, your choice. Installer for Windows and Linux; on macOS, build it from source.'],
       ],
+    },
+    policy: {
+      path: 'en/code-signing/',
+      title: 'Code signing policy · Jack45',
+      heading: 'Code signing policy',
+      label: 'Code signing policy',
+      lead: 'Who signs Jack45, what gets signed and what data leaves your computer.',
+      sponsorTitle: 'Who signs',
+      pending: 'The application to SignPath Foundation is in progress. Until then, Jack45 executables are not signed.',
+      whatTitle: 'What gets signed',
+      what: [
+        'Only executables that GitHub Actions builds from the GumcraftLabs/jack45 source code.',
+        'Every signature is approved by hand, one release at a time.',
+        'Software from other projects is never signed.',
+      ],
+      rolesTitle: 'Roles',
+      roles: [
+        ['Committers and reviewers', 'GumcraftLabs'],
+        ['Approvers', 'GumcraftLabs (repository owner)'],
+      ],
+      rolesNote: 'Every change proposed by someone else is reviewed before it is merged. Accounts with access use multi-factor authentication on GitHub and SignPath.',
+      privacyTitle: 'Privacy',
+      privacy: 'This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. To work, it connects to Spotify, with your authorization.',
+      privacyLinks: 'Jack45 privacy policy',
+      spotifyPrivacy: 'Spotify privacy policy',
+      back: 'Back to home',
     },
     footer: {
       by: 'Jack45 is a project by',
