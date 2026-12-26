@@ -77,6 +77,8 @@ cd web && npm ci && npm run dev
 
 Para empaquetar el asistente de instalación: `scripts/package.sh` (deja `dist/jack45-setup` y `dist/Jack45-Setup.exe`). El asistente es el mismo binario `jack45` con `--setup` o con «setup» en el nombre; el desinstalador, con `--uninstall`. El ejecutable nunca lleva credenciales.
 
+Los releases públicos no se arman a mano: los compila `.github/workflows/release.yml` al empujar una etiqueta `vX.Y.Z`, firma el `.exe` con SignPath cuando está configurado y deja un borrador. Ver `docs/release.md`.
+
 Los avisos de terceros (`assets/legal/avisos-de-terceros.txt`) van dentro del ejecutable. Hay que regenerarlos cuando cambian `Cargo.lock` o la versión de Rust; `scripts/package.sh` no empaqueta si están desactualizados:
 
 ```bash
